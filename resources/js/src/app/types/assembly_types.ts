@@ -197,6 +197,8 @@ export interface IAssemblyTaskLineSector {
         height: number
     }
 
+    detail_type: string // __ Тип ППУ: s - side (бок), t - tor (торец), l - layer (настил)
+
     expense: number
     rest: number
     total: number

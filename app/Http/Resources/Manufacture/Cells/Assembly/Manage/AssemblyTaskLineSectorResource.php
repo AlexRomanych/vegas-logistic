@@ -30,7 +30,8 @@ class AssemblyTaskLineSectorResource extends JsonResource
                 'height' => $this->detail_height,
             ],
 
-            'sector' => $this->sector,
+            'sector'      => $this->sector,
+            'detail_type' => $this->detail_type,
 
             'material_code_1c' => $this->material_code_1c,
             'material_name'    => $this->material_name,

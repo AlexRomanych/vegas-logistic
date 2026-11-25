@@ -41,8 +41,7 @@
                 <!-- __ Участки -->
                 <div v-for="sector of sectors" :key="sector.ID">
                     <div
-                        :class="[activeSector.ID === sector.ID ? 'bg-blue-300 border-2 border-blue-800 p-0.5' : 'p-0.5']"
-                        class="rounded-md transition-all"
+                        :class="[activeSector.ID === sector.ID && sector.SHOW ? 'bg-blue-300 border-2 border-blue-800 p-0.5 rounded-md transition-all' : '']"
                     >
                         <AppLabelMultiLineTS
                             v-if="sector.SHOW"
@@ -61,6 +60,7 @@
 
             <!-- __ Шапка СЗ -->
             <ExecuteTaskHeader
+                v-if="isSectorLowLevel(activeSector.NAME)"
                 :client-show="false"
                 :fields-width="assemblyTaskFieldsWidth"
                 :order-info="false"
@@ -68,12 +68,23 @@
 
             <!-- __ Сами СЗ -->
             <div v-for="assemblyTask of renderAssemblyTasks" :key="assemblyTask.id">
-                <ExecuteTask
-                    :assembly-task="assemblyTask"
-                    :client-show="false"
-                    :fields-width="assemblyTaskFieldsWidth"
-                    :order-info="false"
-                />
+                <div v-if="isSectorLowLevel(activeSector.NAME)">
+                    <ExecuteTask
+                        :assembly-task="assemblyTask"
+                        :client-show="false"
+                        :fields-width="assemblyTaskFieldsWidth"
+                        :order-info="false"
+                    />
+                </div>
+                <div v-else-if="isSectorHighLevel(activeSector.NAME)">
+                    <OrderLines
+                        :order-lines="orderWithAssemblyTask
+                            ? orderWithAssemblyTask.lines.filter(line => (activeSector.NAME === ASSEMBLY_SECTORS.ASSEMBLY_TASK_SECTOR_LAMIT.NAME && line.model.lamit) || (activeSector.NAME === ASSEMBLY_SECTORS.ASSEMBLY_TASK_SECTOR_TABLE.NAME && !line.model.lamit))
+                            : []"
+                        :show-assembly-sectors="true"
+                        :show-collapsed="false"
+                    />
+                </div>
             </div>
         </template>
         <template v-else-if="activeTabPosition === 2">
@@ -121,6 +132,7 @@ import ExecuteTaskHeader
 import ExecuteTask
     from '@/components/dashboard/manufacture/cells/assembly/assembly_execute/ExecuteTask.vue'
 import OrderLines from '@/components/dashboard/orders/order_components/order_render/OrderLines.vue'
+import { isSectorHighLevel, isSectorLowLevel } from '@/app/helpers/manufacture/helpers_assembly.ts'
 
 
 interface IProps {
@@ -156,21 +168,41 @@ const orderWithAssemblyTask = ref<IRenderOrderAssemblyTask | null>(null)
 const actionText          = computed(() => assemblyTasks.value?.length !== 0 ? 'Удалить сменное задание' : 'Создать сменное задание')
 const actionType          = computed(() => assemblyTasks.value?.length !== 0 ? 'danger' : 'success')
 const renderAssemblyTasks = computed(() => {
-    const tasks = assemblyTasks.value
-        .map(task => {
-            const assemblyLines = task.assembly_lines
-                .map(line => {
-                    const sectorLines = line.sector_lines
-                        .filter(sector => sector.sector === activeSector.value.NAME)
-                        .toSorted((a, b) => a.material_name.localeCompare(b.material_name))
-                    return sectorLines.length > 0 ? { ...line, sector_lines: sectorLines } : undefined
-                })
-                .filter(line => line !== undefined)
-            return { ...task, assembly_lines: assemblyLines, collapsed: false }
-        })
-    .filter(task => task.assembly_lines.length > 0)
 
-    // console.log('tasks: ', tasks)
+    let tasks: IAssemblyTask[]
+
+    const targetSectors = new Set<string>([
+        ASSEMBLY_SECTORS.ASSEMBLY_TASK_SECTOR_LAMIT.NAME,
+        ASSEMBLY_SECTORS.ASSEMBLY_TASK_SECTOR_TABLE.NAME,
+    ])
+
+    if (targetSectors.has(activeSector.value.NAME)) {
+        tasks = []
+        // tasks = assemblyTasks.value
+        //     .map(task => {
+        //         const assemblyLines = task.assembly_lines
+        //             // .map(line => line.assembly_line === activeSector.value.NAME ? line : undefined)
+        //             .filter(line => line.order_line.model.assembly_line === activeSector.value.NAME)
+        //         return { ...task, assembly_lines: assemblyLines, collapsed: false }
+        //     })
+    } else {
+        tasks = assemblyTasks.value
+            .map(task => {
+                const assemblyLines = task.assembly_lines
+                    .map(line => {
+                        const sectorLines = line.sector_lines
+                            .filter(sector => sector.sector === activeSector.value.NAME)
+                            .toSorted((a, b) => a.material_name.localeCompare(b.material_name))
+                        return sectorLines.length > 0 ? { ...line, sector_lines: sectorLines } : undefined
+                    })
+                    .filter(line => line !== undefined)
+                return { ...task, assembly_lines: assemblyLines, collapsed: false }
+            })
+            .filter(task => task.assembly_lines.length > 0)
+    }
+
+
+    console.log('tasks: ', tasks)
     return tasks
 })
 
@@ -286,6 +318,10 @@ const getTasks = async () => {
     }
 }
 
+
+
+
+
 // __ Удаляем/добавляем СЗ
 const actionTask = async () => {
     //
@@ -348,7 +384,8 @@ onMounted(async () => {
         async () => {
 
             await getTasks()
-            if (DEBUG) console.log('assemblyTask: ', assemblyTasks.value)
+            if (DEBUG) console.log('assemblyTasks: ', assemblyTasks.value)
+            if (DEBUG) console.log('orderWithAssemblyTask: ', orderWithAssemblyTask.value)
 
             setTabs()
         },

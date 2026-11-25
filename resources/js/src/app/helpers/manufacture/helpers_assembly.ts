@@ -580,16 +580,34 @@ export function getAssemblyTaskAmountAndTimeLines(item: IAssemblyTask | IAssembl
 
 
 // __ Получаем Общие трудозатраты по Заявке или массиву строк (Содержимого) в формате объекта
-export function getAssemblyTaskAmountAndTimeTotal(item: IAssemblyTask | IAssemblyTaskLine[]) {
+export function getAssemblyTaskAmountAndTimeTotal(item: IAssemblyTask | IAssemblyTaskLine[], level: 'low' | 'high' = 'low') {
     const totals = getAssemblyTaskAmountAndTime(item)
 
+    // console.log('item:', item)
     // console.log('totals:', totals)
 
-    return Object.values(totals).reduce((acc, item) => {
-        acc.amount += item.amount
-        acc.time += item.time
+    const summary = Object.entries(totals).reduce((acc, [key, value]) => {
+        if (level === 'high') {
+            acc.amount += totals[key as IAssemblySectorKeys].amount
+            acc.time += totals[key as IAssemblySectorKeys].time
+        } else {
+            if (isSectorLowLevel(key as IAssemblySectorKeys))
+            acc.amount += totals[key as IAssemblySectorKeys].amount
+            acc.time += totals[key as IAssemblySectorKeys].time
+        }
+        // console.log(key, value)
+
         return acc
     }, { amount: 0, time: 0 } as IStatItemAssembly)
+
+    // console.log('summary:', summary)
+    return summary
+
+    // return Object.values(totals).reduce((acc, item) => {
+    //     acc.amount += item.amount
+    //     acc.time += item.time
+    //     return acc
+    // }, { amount: 0, time: 0 } as IStatItemAssembly)
 }
 
 
@@ -959,7 +977,7 @@ export function mergeAssemblyTasks(tasks: IAssemblyTask[], compareTask: boolean 
 
         if (!targetTask) {
             // __ Если такой задачи еще нет, клонируем её
-            targetTask = JSON.parse(JSON.stringify(task))
+            targetTask                 = JSON.parse(JSON.stringify(task))
             // Очищаем линии, чтобы пересобрать их с нуля без дублей
             targetTask!.assembly_lines = []
             mergedTasks.push(targetTask!)
@@ -1955,6 +1973,28 @@ export function isTaskLineReset(line: IAssemblyTaskLine | IAssemblyTaskLineSecto
     return !(isTaskLineDone(line) || isTaskLineFalse(line))
 }
 
+
+// __ Проверяем, какого порядка Участок: Высшего (Ламит или Столы - сами матрасы) или Низшего (ППУ, Кокос, Латекс, Настилы - детальки)
+export function isSectorHighLevel(sector: IAssemblySectorKeys): boolean {
+    const HIGH_SECTORS = new Set<string>([
+        ASSEMBLY_SECTORS.ASSEMBLY_TASK_SECTOR_LAMIT.NAME,
+        ASSEMBLY_SECTORS.ASSEMBLY_TASK_SECTOR_TABLE.NAME,
+    ])
+
+    return HIGH_SECTORS.has(sector)
+}
+
+export function isSectorLowLevel(sector: IAssemblySectorKeys): boolean {
+    const LOW_SECTORS = new Set<string>([
+        ASSEMBLY_SECTORS.ASSEMBLY_TASK_SECTOR_COCONUT.NAME,
+        ASSEMBLY_SECTORS.ASSEMBLY_TASK_SECTOR_LATEX.NAME,
+        ASSEMBLY_SECTORS.ASSEMBLY_TASK_SECTOR_LAYER.NAME,
+        ASSEMBLY_SECTORS.ASSEMBLY_TASK_SECTOR_FOAM_LAYER.NAME,
+        ASSEMBLY_SECTORS.ASSEMBLY_TASK_SECTOR_FOAM_SIDE.NAME,
+    ])
+
+    return LOW_SECTORS.has(sector)
+}
 
 // --- -------------------------------------------------------------------------------------
 // __ Функция-помощник: говорит TS, является ли item типом IAssemblyTaskLineSector (для функционала)

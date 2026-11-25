@@ -203,6 +203,7 @@ export interface IRenderOrderLineModel {
     model_type: string
     name_report: string
     tkch: string | null
+    lamit: boolean | null
 }
 
 export interface IRenderOrderLineMaterial {

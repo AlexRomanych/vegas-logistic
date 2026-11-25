@@ -110,7 +110,7 @@ final class AssemblyService
 
                         foreach ($sectorExpense as $expense) {
                             // __ Получаем размер детальки
-                            $assemblySize = new AssemblySize($sector, $expense->outputs, $line->width, $line->length, $line->height);
+                            $assemblySize = new AssemblySize($sector, $expense->outputs, $expense->scopes, $line->width, $line->length, $line->height);
 
                             //$a = 0;
 
@@ -143,6 +143,9 @@ final class AssemblyService
                                     //'detail_width'          => $assemblySize->getWidth(),
                                     //'detail_length'         => $assemblySize->getLength(),
                                     //'detail_height'         => $assemblySize->getHeight(),
+
+                                    // __ Тип детальки (бок, торец или настил)
+                                    'detail_type'           => $detail['type'] ?? null,
 
                                     // __ Материал
                                     'material_code_1c'      => $expense->material_code_1c,
@@ -337,6 +340,7 @@ final class AssemblyService
                 'pivot.expense_per_pic',
                 'pivot.rest_per_pic',
                 'pivot.outputs',
+                'pivot.scopes',
             ])
             ->orderBy('pivot.position', 'asc')
             ->get()
@@ -470,7 +474,7 @@ final class AssemblyService
     /**
      *  ___ Устанавливаем Статус СЗ Сборки по его содержимому
      * @param array $ids
-     * @param bool $isSector    __Что приходит на вход: Lines или Sectors__
+     * @param bool $isSector __Что приходит на вход: Lines или Sectors__
      * @return void
      * @throws Throwable
      */

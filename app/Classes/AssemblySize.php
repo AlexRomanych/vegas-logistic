@@ -29,8 +29,10 @@ class AssemblySize
     private const FOAM_LAYER_TITLE_WIDTH_2 = 'НастШирина2';
     private const FOAM_LAYER_TITLE_LENGTH = 'НастДлина';
     private const FOAM_LAYER_TITLE_LENGTH_2 = 'НастДлина2';
-    private const FOAM_LAYER_TITLE_AMOUNT = 'НастилКоличество';
-    private const FOAM_LAYER_TITLE_AMOUNT_2 = 'НастилКоличество2';
+    private const FOAM_LAYER_TITLE_AMOUNT = 'КоличествоДеталей';
+    //private const FOAM_LAYER_TITLE_AMOUNT = 'НастилКоличество';
+    private const FOAM_LAYER_TITLE_AMOUNT_2 = 'КоличествоДеталей2';
+    //private const FOAM_LAYER_TITLE_AMOUNT_2 = 'НастилКоличество2';
 
     // __ Тонкий Настил
     private const THIN_LAYER_TITLE_WIDTH = 'НастилШирина';
@@ -47,6 +49,7 @@ class AssemblySize
 
     public function __construct(
         private readonly string $sector,
+        private readonly string|null $outputs,
         private readonly string|null $scope,
         private int|null $width = 0,
         private int|null $length = 0,
@@ -152,10 +155,11 @@ class AssemblySize
                     // __ Настил ППУ
 
                     $this->details[] = [
-                        'width'  => isset($scope[self::FOAM_LAYER_TITLE_WIDTH]) ? $scope[self::FOAM_LAYER_TITLE_WIDTH] * 10 : 0,
-                        'length' => isset($scope[self::FOAM_LAYER_TITLE_LENGTH]) ? $scope[self::FOAM_LAYER_TITLE_LENGTH] * 10 : 0,
-                        'height' => isset($scope[self::FOAM_LAYER_TITLE_HEIGHT]) ? $scope[self::FOAM_LAYER_TITLE_HEIGHT] * 10 : 0,
+                        'width'  => isset($scope[self::FOAM_LAYER_TITLE_WIDTH]) ? $scope[self::FOAM_LAYER_TITLE_WIDTH] * 1000 : 0,
+                        'length' => isset($scope[self::FOAM_LAYER_TITLE_LENGTH]) ? $scope[self::FOAM_LAYER_TITLE_LENGTH] * 1000 : 0,
+                        'height' => isset($scope[self::FOAM_LAYER_TITLE_HEIGHT]) ? $scope[self::FOAM_LAYER_TITLE_HEIGHT] * 1000 : 0,
                         'amount' => $scope[self::FOAM_LAYER_TITLE_AMOUNT] ?? 0,
+                        'type'   => AssemblyTask::ASSEMBLY_FOAM_DETAIL_TYPE_LAYER,
                     ];
 
                     // __ Настил ППУ 2 (Возможный дополнительный второй настил)
@@ -165,10 +169,11 @@ class AssemblySize
                         && $scope[self::FOAM_LAYER_TITLE_AMOUNT_2] > 0
                     ) {
                         $this->details[] = [
-                            'width'  => isset($scope[self::FOAM_LAYER_TITLE_WIDTH_2]) ? $scope[self::FOAM_LAYER_TITLE_WIDTH_2] * 10 : 0,
-                            'length' => isset($scope[self::FOAM_LAYER_TITLE_LENGTH_2]) ? $scope[self::FOAM_LAYER_TITLE_LENGTH_2] * 10 : 0,
-                            'height' => isset($scope[self::FOAM_LAYER_TITLE_HEIGHT]) ? $scope[self::FOAM_LAYER_TITLE_HEIGHT] * 10 : 0,
+                            'width'  => isset($scope[self::FOAM_LAYER_TITLE_WIDTH_2]) ? $scope[self::FOAM_LAYER_TITLE_WIDTH_2] * 1000 : 0,
+                            'length' => isset($scope[self::FOAM_LAYER_TITLE_LENGTH_2]) ? $scope[self::FOAM_LAYER_TITLE_LENGTH_2] * 1000 : 0,
+                            'height' => isset($scope[self::FOAM_LAYER_TITLE_HEIGHT]) ? $scope[self::FOAM_LAYER_TITLE_HEIGHT] * 10 : 1000,
                             'amount' => $scope[self::FOAM_LAYER_TITLE_AMOUNT_2],
+                            'type'   => AssemblyTask::ASSEMBLY_FOAM_DETAIL_TYPE_LAYER,
                         ];
                     }
 
@@ -227,6 +232,7 @@ class AssemblySize
                     'length' => 0,
                     'height' => 0,
                     'amount' => 1,
+                    'type'   => AssemblyTask::ASSEMBLY_FOAM_DETAIL_TYPE_LAYER,
                 ];
 
                 //$this->details[] = [
@@ -247,10 +253,11 @@ class AssemblySize
 
                     // __ Короткий Борт (Торец)
                     $this->details[] = [
-                        'width'  => isset($scope[self::FOAM_TOR_TITLE_WIDTH]) ? $scope[self::FOAM_TOR_TITLE_WIDTH] * 10 : 0,
-                        'length' => isset($scope[self::FOAM_TOR_TITLE_LENGTH]) ? $scope[self::FOAM_TOR_TITLE_LENGTH] * 10 : 0,
-                        'height' => isset($scope[self::FOAM_TOR_TITLE_HEIGHT]) ? $scope[self::FOAM_TOR_TITLE_HEIGHT] * 10 : 0,
+                        'width'  => isset($scope[self::FOAM_TOR_TITLE_WIDTH]) ? $scope[self::FOAM_TOR_TITLE_WIDTH] * 1000 : 0,
+                        'length' => isset($scope[self::FOAM_TOR_TITLE_LENGTH]) ? $scope[self::FOAM_TOR_TITLE_LENGTH] * 1000 : 0,
+                        'height' => isset($scope[self::FOAM_TOR_TITLE_HEIGHT]) ? $scope[self::FOAM_TOR_TITLE_HEIGHT] * 1000 : 0,
                         'amount' => $scope[self::FOAM_TOR_TITLE_AMOUNT] ?? 2,
+                        'type'   => AssemblyTask::ASSEMBLY_FOAM_DETAIL_TYPE_TOR,
                     ];
 
                     //if (
@@ -270,10 +277,11 @@ class AssemblySize
 
                     // __ Длинный Борт (Бок)
                     $this->details[] = [
-                        'width'  => isset($scope[self::FOAM_SIDE_TITLE_WIDTH]) ? $scope[self::FOAM_SIDE_TITLE_WIDTH] * 10 : 0,
-                        'length' => isset($scope[self::FOAM_SIDE_TITLE_LENGTH]) ? $scope[self::FOAM_SIDE_TITLE_LENGTH] * 10 : 0,
-                        'height' => isset($scope[self::FOAM_SIDE_TITLE_HEIGHT]) ? $scope[self::FOAM_SIDE_TITLE_HEIGHT] * 10 : 0,
+                        'width'  => isset($scope[self::FOAM_SIDE_TITLE_WIDTH]) ? $scope[self::FOAM_SIDE_TITLE_WIDTH] * 1000 : 0,
+                        'length' => isset($scope[self::FOAM_SIDE_TITLE_LENGTH]) ? $scope[self::FOAM_SIDE_TITLE_LENGTH] * 1000 : 0,
+                        'height' => isset($scope[self::FOAM_SIDE_TITLE_HEIGHT]) ? $scope[self::FOAM_SIDE_TITLE_HEIGHT] * 1000 : 0,
                         'amount' => $scope[self::FOAM_SIDE_TITLE_AMOUNT] ?? 2,
+                        'type'   => AssemblyTask::ASSEMBLY_FOAM_DETAIL_TYPE_SIDE,
                     ];
 
 
@@ -313,6 +321,7 @@ class AssemblySize
                     'length' => 0,
                     'height' => 0,
                     'amount' => 2,
+                    'type'   => AssemblyTask::ASSEMBLY_FOAM_DETAIL_TYPE_SIDE,
                 ];
 
                 //$this->details[] = [
@@ -328,6 +337,7 @@ class AssemblySize
                     'length' => 0,
                     'height' => 0,
                     'amount' => 2,
+                    'type'   => AssemblyTask::ASSEMBLY_FOAM_DETAIL_TYPE_TOR,
                 ];
 
                 //$this->details[] = [

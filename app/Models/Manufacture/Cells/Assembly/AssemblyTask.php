@@ -48,6 +48,11 @@ class AssemblyTask extends Model
         self::ASSEMBLY_TASK_SECTOR_COCONUT,
     ];
 
+    // __ Дополнительные параметры ППУ
+    public const ASSEMBLY_FOAM_DETAIL_TYPE_SIDE = 's';      // __ бок
+    public const ASSEMBLY_FOAM_DETAIL_TYPE_TOR = 't';       // __ торец
+    public const ASSEMBLY_FOAM_DETAIL_TYPE_LAYER = 'l';     // __ настил
+
     public const FIELD_UNIVERSAL = 'universal';
     public const FIELD_AUTO = 'auto';
     public const FIELD_SOLID_HARD = 'solid_hard';
