@@ -405,18 +405,19 @@
 
 <script lang="ts" setup>
 import { ref, computed, nextTick, onUnmounted, onMounted, onBeforeUnmount } from 'vue'
+import { useRouter } from 'vue-router'
 
 import type {
     IColorTypes,
     IAssemblyTask,
     IAssemblyTaskOrderLine,
     IDividerItem, IMatrixManufactureGroup,
-    IMatrixManufactureTask, IAssemblyDay
+    IMatrixManufactureTask, IAssemblyDay, IAssemblySector
 } from '@/types'
 
 import { CELL_EVENT_ASSEMBLY } from '@/app/constants/cell_events.ts'
 import { TASK_TO_PRINT_KEY, TASK_TO_PRINT_META_KEY } from '@/app/constants/common.ts'
-import { ASSEMBLY_UNION_TASK_NAME, UNION_TASK_ID } from '@/app/constants/assembly.ts'
+import { ASSEMBLY_SECTORS, ASSEMBLY_UNION_TASK_NAME, UNION_TASK_ID } from '@/app/constants/assembly.ts'
 
 import { isTaskLineDone, isTaskLineFalse, isTaskLineReset } from '@/app/helpers/manufacture/helpers_assembly.ts'
 // import { formatTimeWithLeadingZeros, splitDate } from '@/app/helpers/helpers_date'
@@ -435,11 +436,13 @@ import ManageEventsAsync from '@/components/dashboard/manufacture/events/ManageE
 import ManipulateDayTaskLineHeader from '@/components/dashboard/manufacture/cells/assembly/assembly_manipulate_day/ManipulateDayTaskLineHeader.vue'
 import ManipulateDayTaskGroup from '@/components/dashboard/manufacture/cells/assembly/assembly_manipulate_day/ManipulateDayTaskGroup.vue'
 import ManipulateDayTaskLine from '@/components/dashboard/manufacture/cells/assembly/assembly_manipulate_day/ManipulateDayTaskLine.vue'
+import logs from '@/router/routes_logs.ts'
 
 
 interface IProps {
     data: IMatrixManufactureTask
-    day: IAssemblyDay   // __ Прокидываем для Журнала Событий, чтобы был виден в каждом СЗ
+    day: IAssemblyDay               // __ Прокидываем для Журнала Событий, чтобы был виден в каждом СЗ
+    sector: IAssemblySector         // __ Для печати СЗ
 }
 
 const props = defineProps<IProps>()
@@ -451,6 +454,7 @@ const emits = defineEmits<{
     (e: 'divideLine', taskId: number, lineId: number, divideAmount: { take: number; keep: number }): void
 }>()
 
+const router = useRouter()
 
 const assemblyTask = computed<IAssemblyTask>(() => props.data.task)
 
@@ -709,31 +713,52 @@ const stopGlobalSelection = () => {
 
 // __ Печать
 const printTask = () => {
-    // // router.push({name: 'manufacture.cell.block.task.print'})
-    //
-    // // __ Запоминаем данные для печати
-    // // const { globalBlockTaskPrintData } = storeToRefs(blockStore)
-    // // globalBlockTaskPrintData.value = blockLinesGroup.value
-    // // console.log(props.blockTask)
-    //
-    // localStorage.setItem(TASK_TO_PRINT_KEY, JSON.stringify(blockLinesGroup.value))
-    // localStorage.setItem(TASK_TO_PRINT_META_KEY, JSON.stringify({
-    //     action_at  : props.blockTask.action_at,
-    //     change     : props.blockTask.change,
-    //     task_title : taskTitle.value,
-    //     block_group: blockLinesGroups.value[activeTabIndex.value].groupName,
-    // }))
-    //
-    // // 1. Получаем объект с путем и параметрами
-    // const routeData = router.resolve({
-    //     name: 'manufacture.cell.blocks.task.print',
-    //     // query: { orderId: id }
-    // })
-    //
-    // // console.log('blockStore.globalBlockTaskPrintData: ', blockStore.globalBlockTaskPrintData)
-    //
-    // // 2. Открываем новое окно через стандартный JS
-    // window.open(routeData.href, '_blank')
+
+    console.log('Резка')
+    console.log('props.data: ', props.data)
+
+    // router.push({name: 'manufacture.cell.block.task.print'})
+
+    // __ Запоминаем данные для печати
+    // const { globalBlockTaskPrintData } = storeToRefs(blockStore)
+    // globalBlockTaskPrintData.value = blockLinesGroup.value
+    // console.log(props.blockTask)
+
+    // !!! Подготовить данные
+    // const prepareData = {}
+
+    console.log(props.sector.NAME)
+
+    let pathName: string | null = null
+
+    switch (props.sector.NAME) {
+        case ASSEMBLY_SECTORS.ASSEMBLY_TASK_SECTOR_FOAM_SIDE.NAME:
+            pathName = 'manufacture.cell.assembly.task.print.foam.sides'
+            break
+        case ASSEMBLY_SECTORS.ASSEMBLY_TASK_SECTOR_FOAM_LAYER.NAME:
+            pathName = 'manufacture.cell.assembly.task.print.foam.layers'
+            break
+
+    }
+
+    if (pathName) {
+        localStorage.setItem(TASK_TO_PRINT_KEY, JSON.stringify(props.data))
+        localStorage.setItem(TASK_TO_PRINT_META_KEY, JSON.stringify({
+            sector   : props.sector,
+            action_at: props.day.action_at,
+        }))
+
+
+        // __ Получаем объект с путем и параметрами
+        const routeData = router.resolve({
+            name: pathName,
+            // query: { orderId: id }
+        })
+
+        // __ Открываем новое окно через стандартный JS
+        window.open(routeData.href, '_blank')
+    }
+
 }
 
 // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!

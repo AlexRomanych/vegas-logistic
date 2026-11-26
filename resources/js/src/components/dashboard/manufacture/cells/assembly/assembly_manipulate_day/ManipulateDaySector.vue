@@ -59,13 +59,14 @@
                         <ManipulateDayTask
                             :data="data"
                             :day="assemblyDay"
+                            :sector="sector"
                             @set-finish-status="setDoneStatusSector"
                             @set-false-status="setFalseStatusSector"
                             @reset-status="resetStatusSector"
                         />
                     </template>
 
-                    <!-- __ Все, что про Линию -->
+                    <!-- __ Все, что про Линию (Столы + Ламит) -->
                     <template v-else-if="isLine(sector.NAME) || isCommon(sector.NAME)">
                         <ManipulateDayTaskAssembly
                             :data="data"

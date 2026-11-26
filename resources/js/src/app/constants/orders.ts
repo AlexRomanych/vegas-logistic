@@ -20,4 +20,5 @@ export const RENDER_ORDER_LINE_MODEL_DRAFT: IRenderOrderLineModel = {
     model_type: '',
     name_report: '',
     tkch: '',
+    lamit: null,
 }

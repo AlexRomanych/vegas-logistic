@@ -53,7 +53,6 @@ const assembly = [
         } as IRouteMeta,
     },
 
-
     {
         // ___ Управление планом Cборочного цеха - Календарь
         path: _MAIN_PREFIX + 'plan/manage',
@@ -94,6 +93,52 @@ const assembly = [
             title: 'Статусы движения Сменных заданий Сборки'
         } as IRouteMeta,
     },
+
+    {
+        // ___ Печать
+        path     : _MAIN_PREFIX + 'task/print',
+        name     : 'manufacture.cell.assembly.task.print',
+        component: () => import('@/components/dashboard/manufacture/cells/assembly/assembly_print/AssemblyTaskPrintForm.vue'),
+        meta     : {
+            title     : 'Страница печати сменного задания участка Сборки',
+            hideNavbar: true,
+        } as IRouteMeta,
+    },
+
+    {
+        // ___ Печать Бортов ППУ
+        path     : _MAIN_PREFIX + 'task/print/foam/sides',
+        name     : 'manufacture.cell.assembly.task.print.foam.sides',
+        component: () => import('@/components/dashboard/manufacture/cells/assembly/assembly_print/AssemblyTaskPrintFormFoamSides.vue'),
+        meta     : {
+            title     : 'Страница печати сменного задания участка Сборки: Резка Бортов ППУ',
+            hideNavbar: true,
+        } as IRouteMeta,
+    },
+
+    {
+        // ___ Печать Настилов ППУ
+        path     : _MAIN_PREFIX + 'task/print/foam/layers',
+        name     : 'manufacture.cell.assembly.task.print.foam.layers',
+        component: () => import('@/components/dashboard/manufacture/cells/assembly/assembly_print/AssemblyTaskPrintFormFoamLayers.vue'),
+        meta     : {
+            title     : 'Страница печати сменного задания участка Сборки: Резка Настилов ППУ',
+            hideNavbar: true,
+        } as IRouteMeta,
+    },
+
+    {
+        // ___ Печать Тонкого Настила
+        path     : _MAIN_PREFIX + 'task/print/thin/layers',
+        name     : 'manufacture.cell.assembly.task.print.thin.layers',
+        component: () => import('@/components/dashboard/manufacture/cells/assembly/assembly_print/AssemblyTaskPrintFormThinLayers.vue'),
+        meta     : {
+            title     : 'Страница печати сменного задания участка Сборки: Резка Тонкого Настила',
+            hideNavbar: true,
+        } as IRouteMeta,
+    },
+
+
 
     {
         // ___ Тест

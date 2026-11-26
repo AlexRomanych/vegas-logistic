@@ -29,7 +29,7 @@ class AssemblyTaskOrderResource extends JsonResource
             'order_type'  => new AssemblyTaskOrderTypeResource($this->whenLoaded('orderType')),
             'is_forecast' => $this->is_forecast,
             'active'      => $this->active,
-
+            'code_1c'     => $this->code_1c,
 
             // 'order_period'       => $this->order_period,
             // 'elements_type_ref'  => $this->elements_type_ref,
@@ -48,7 +48,6 @@ class AssemblyTaskOrderResource extends JsonResource
             // 'design_start'       => $this->design_start,
             // 'design_end'         => $this->design_end,
             // 'no_1c'              => $this->no_1c,
-            // 'code_1c'            => $this->code_1c,
             // 'base_order_code_1c' => $this->base_order_code_1,
             // 'client_code_1c'     => $this->client_code_1c,
             // 'client_name_1c'     => $this->client_name_1c,

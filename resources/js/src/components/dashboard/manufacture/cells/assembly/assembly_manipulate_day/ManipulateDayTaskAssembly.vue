@@ -452,6 +452,7 @@
 
 <script lang="ts" setup>
 import { ref, computed, nextTick, onUnmounted, onMounted, onBeforeUnmount } from 'vue'
+import { useRouter } from 'vue-router'
 
 import type {
     IColorTypes,
@@ -524,6 +525,7 @@ const emits = defineEmits<{
     (e: 'divideLine', lineId: number, divideAmount: { take: number; keep: number }): void
 }>()
 
+const router        = useRouter()
 const assemblyStore = useAssemblyStore()
 
 const assemblyTask = computed<IAssemblyTask>(() => props.data.task)
@@ -862,31 +864,33 @@ const divideElementAmount = async () => {
 
 // __ Печать
 const printTask = () => {
-    // // router.push({name: 'manufacture.cell.block.task.print'})
-    //
-    // // __ Запоминаем данные для печати
-    // // const { globalBlockTaskPrintData } = storeToRefs(blockStore)
-    // // globalBlockTaskPrintData.value = blockLinesGroup.value
-    // // console.log(props.blockTask)
-    //
-    // localStorage.setItem(TASK_TO_PRINT_KEY, JSON.stringify(blockLinesGroup.value))
-    // localStorage.setItem(TASK_TO_PRINT_META_KEY, JSON.stringify({
-    //     action_at  : props.blockTask.action_at,
-    //     change     : props.blockTask.change,
-    //     task_title : taskTitle.value,
-    //     block_group: blockLinesGroups.value[activeTabIndex.value].groupName,
-    // }))
-    //
-    // // 1. Получаем объект с путем и параметрами
-    // const routeData = router.resolve({
-    //     name: 'manufacture.cell.blocks.task.print',
-    //     // query: { orderId: id }
-    // })
-    //
-    // // console.log('blockStore.globalBlockTaskPrintData: ', blockStore.globalBlockTaskPrintData)
-    //
-    // // 2. Открываем новое окно через стандартный JS
-    // window.open(routeData.href, '_blank')
+
+    console.log('Ламит + Столы')
+    console.log('props.data: ', props.data)
+
+
+    // router.push({name: 'manufacture.cell.block.task.print'})
+
+    // __ Запоминаем данные для печати
+    // const { globalBlockTaskPrintData } = storeToRefs(blockStore)
+    // globalBlockTaskPrintData.value = blockLinesGroup.value
+    // console.log(props.blockTask)
+
+    localStorage.setItem(TASK_TO_PRINT_KEY, JSON.stringify(props.data))
+    localStorage.setItem(TASK_TO_PRINT_META_KEY, JSON.stringify({
+        sector  : props.sector,
+    }))
+
+    // 1. Получаем объект с путем и параметрами
+    const routeData = router.resolve({
+        name: 'manufacture.cell.assembly.task.print',
+        // query: { orderId: id }
+    })
+
+    // console.log('blockStore.globalBlockTaskPrintData: ', blockStore.globalBlockTaskPrintData)
+
+    // 2. Открываем новое окно через стандартный JS
+    window.open(routeData.href, '_blank')
 }
 
 

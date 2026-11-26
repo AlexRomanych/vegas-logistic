@@ -1,8 +1,8 @@
-import {createRouter, createMemoryHistory, createWebHistory} from "vue-router"
-import {useUserStore} from "/resources/js/src/stores/UserStore"
-import routes from "/resources/js/src/router/routes"
+import {createRouter, /*createMemoryHistory,*/ createWebHistory} from 'vue-router'
+import {useUserStore} from '@/stores/UserStore'
+import routes from '@/router/routes'
 
-import menu from '/resources/js/src/assets/menu.js'
+import menu from '@/assets/menu.js'
 
 // import Help from "../views/Help.vue"
 // import Help from "../views/Help.vue"
@@ -94,7 +94,7 @@ router.beforeEach(async (to, from, next) => {
             // next()
         }
     } catch (e) {
-        console.error('Ошибка в beforeEach:', error);
+        console.error('Ошибка в beforeEach:', e);
         next(false); // Отменить навигацию из-за ошибки
     }
 

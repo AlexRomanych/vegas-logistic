@@ -28,6 +28,11 @@ export const ASSEMBLY_UNION_TASK_NAME = 'Объединение СЗ'
 export const CHANGE_1 = '1'
 export const CHANGE_2 = '2'
 
+// __ Константы типа деталей
+export const ASSEMBLE_FOAM_DETAIL_TYPE_SIDE  = 's'
+export const ASSEMBLE_FOAM_DETAIL_TYPE_TOR   = 't'
+export const ASSEMBLE_FOAM_DETAIL_TYPE_LAYER = 'l'
+
 // __ Линия сборки
 export const ASSEMBLY_LINE_LAMIT       = 'lamit'
 export const ASSEMBLY_LINE_LAMIT_TITLE = 'Ламит'
@@ -95,7 +100,7 @@ export const ASSEMBLY_MODEL_MANUFACTURE_GROUP_DRAFT = {
 // --- --------------------------------------------------------------------
 // --- ---------------- Константы Участков (SECTORS)  ---------------------
 // --- --------------------------------------------------------------------
-export const ASSEMBLY_TASK_SECTOR_COMMON    = 'common'          // __ Заявка Ф
+export const ASSEMBLY_TASK_SECTOR_COMMON     = 'common'          // __ Заявка Ф
 export const ASSEMBLY_TASK_SECTOR_COCONUT    = 'coconut'        // __ Кокос
 export const ASSEMBLY_TASK_SECTOR_LATEX      = 'latex'          // __ Латекс
 export const ASSEMBLY_TASK_SECTOR_LAYER      = 'layer'          // __ Тонкий настил
@@ -106,7 +111,7 @@ export const ASSEMBLY_TASK_SECTOR_TABLE      = 'table'          // __ Стол
 
 
 export const ASSEMBLY_SECTORS = {
-    ASSEMBLY_TASK_SECTOR_COMMON   : {
+    ASSEMBLY_TASK_SECTOR_COMMON    : {
         ID   : 1,
         NAME : ASSEMBLY_TASK_SECTOR_COMMON,
         TITLE: 'Заявка',
@@ -197,6 +202,7 @@ export const ASSEMBLY_TASK_DRAFT = {
         order_no_num   : 0,
         order_no_origin: '0',
         order_no_str   : '0',
+        code_1c        : '',
         load_at        : null,
         unload_at      : null,
         comment_1c     : null,

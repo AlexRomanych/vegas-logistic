@@ -123,6 +123,7 @@ export interface IAssemblyTaskOrder {
     comment_1c: string | null
     client: IAssemblyTaskOrderClient
     order_type: IAssemblyTaskOrderType
+    code_1c: string
 
     is_forecast: boolean,
     active: boolean,
