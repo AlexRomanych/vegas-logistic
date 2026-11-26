@@ -580,13 +580,13 @@ export function getAssemblyTaskAmountAndTimeLines(item: IAssemblyTask | IAssembl
 
 
 // __ Получаем Общие трудозатраты по Заявке или массиву строк (Содержимого) в формате объекта
-export function getAssemblyTaskAmountAndTimeTotal(item: IAssemblyTask | IAssemblyTaskLine[], level: 'low' | 'high' = 'low') {
+export function getAssemblyTaskAmountAndTimeTotal(item: IAssemblyTask | IAssemblyTaskLine[], level: 'low' | 'high' = 'high') {
     const totals = getAssemblyTaskAmountAndTime(item)
 
     // console.log('item:', item)
     // console.log('totals:', totals)
 
-    const summary = Object.entries(totals).reduce((acc, [key, value]) => {
+    const summary = Object.entries(totals).reduce((acc, [key, ]) => {
         if (level === 'high') {
             acc.amount += totals[key as IAssemblySectorKeys].amount
             acc.time += totals[key as IAssemblySectorKeys].time

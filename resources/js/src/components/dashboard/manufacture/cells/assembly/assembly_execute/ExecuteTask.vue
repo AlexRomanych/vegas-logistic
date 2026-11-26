@@ -369,7 +369,7 @@ const assemblyLineFieldsWidth = {
 }
 
 // __ Пересчитываем Итого
-const calculateTotals = computed(() => getAssemblyTaskAmountAndTimeTotal(props.assemblyTask.assembly_lines))
+const calculateTotals = computed(() => getAssemblyTaskAmountAndTimeTotal(props.assemblyTask.assembly_lines, 'low'))
 
 // __ Цвет от статуса СЗ
 const color = computed<string>(() => props.assemblyTask?.current_status?.color)

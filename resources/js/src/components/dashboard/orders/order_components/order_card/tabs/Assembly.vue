@@ -121,6 +121,7 @@ import { useLoading } from 'vue-loading-overlay'
 
 import { ASSEMBLY_SECTORS, } from '@/app/constants/assembly.ts'
 
+import { isSectorHighLevel, isSectorLowLevel } from '@/app/helpers/manufacture/helpers_assembly.ts'
 import { checkCRUD } from '@/app/helpers/helpers_checks.ts'
 
 import AppModalAsyncMultiline from '@/components/ui/modals/AppModalAsyncMultiline.vue'
@@ -132,7 +133,7 @@ import ExecuteTaskHeader
 import ExecuteTask
     from '@/components/dashboard/manufacture/cells/assembly/assembly_execute/ExecuteTask.vue'
 import OrderLines from '@/components/dashboard/orders/order_components/order_render/OrderLines.vue'
-import { isSectorHighLevel, isSectorLowLevel } from '@/app/helpers/manufacture/helpers_assembly.ts'
+
 
 
 interface IProps {
@@ -171,20 +172,15 @@ const renderAssemblyTasks = computed(() => {
 
     let tasks: IAssemblyTask[]
 
-    const targetSectors = new Set<string>([
-        ASSEMBLY_SECTORS.ASSEMBLY_TASK_SECTOR_LAMIT.NAME,
-        ASSEMBLY_SECTORS.ASSEMBLY_TASK_SECTOR_TABLE.NAME,
-    ])
-
-    if (targetSectors.has(activeSector.value.NAME)) {
-        tasks = []
+    if (isSectorHighLevel(activeSector.value.NAME)) {
         // tasks = assemblyTasks.value
-        //     .map(task => {
-        //         const assemblyLines = task.assembly_lines
-        //             // .map(line => line.assembly_line === activeSector.value.NAME ? line : undefined)
-        //             .filter(line => line.order_line.model.assembly_line === activeSector.value.NAME)
-        //         return { ...task, assembly_lines: assemblyLines, collapsed: false }
-        //     })
+        tasks = assemblyTasks.value
+            .map(task => {
+                const assemblyLines = task.assembly_lines
+                    // .map(line => line.assembly_line === activeSector.value.NAME ? line : undefined)
+                    .filter(line => line.order_line.model.assembly_line === activeSector.value.NAME)
+                return { ...task, assembly_lines: assemblyLines, collapsed: false }
+            })
     } else {
         tasks = assemblyTasks.value
             .map(task => {
@@ -201,8 +197,7 @@ const renderAssemblyTasks = computed(() => {
             .filter(task => task.assembly_lines.length > 0)
     }
 
-
-    console.log('tasks: ', tasks)
+    // console.log('tasks: ', tasks)
     return tasks
 })
 
