@@ -33,8 +33,12 @@ class AssemblyTaskModelResource extends JsonResource
                 'name'         => $this->manufactureGroup->name,
             ]),
 
-            'model_type' => $this->modelType?->name,
-            'assembly_line'      => $this->lamit ? Model::ASSEMBLY_LINE_LAMIT : Model::ASSEMBLY_LINE_TABLE,
+            'model_type'    => $this->modelType?->name,
+            'assembly_line' => $this->lamit ? Model::ASSEMBLY_LINE_LAMIT : Model::ASSEMBLY_LINE_TABLE,
+
+            'side_height'   => $this->side_height,
+            'side_width'    => $this->side_width,
+            'size_decrease' => $this->size_decrease,
 
             //'cover_height'        => $this->cover_height,
             //'textile'             => $this->textile,

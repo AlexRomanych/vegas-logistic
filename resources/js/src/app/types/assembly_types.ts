@@ -255,6 +255,9 @@ export interface IAssemblyTaskModel {
     name_report: string
     model_type: string
     assembly_line: string
+    side_height: string | null
+    side_width: string | null
+    size_decrease: string | null
 }
 
 // --- ------------------------------------------------------------

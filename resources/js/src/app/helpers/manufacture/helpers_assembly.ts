@@ -1996,6 +1996,67 @@ export function isSectorLowLevel(sector: IAssemblySectorKeys): boolean {
     return LOW_SECTORS.has(sector)
 }
 
+
+
+// __ Получаем плотность ППУ по Названию ППУ в кг
+export function getFoamDensityByName(foamName: unknown): number | null {
+    if (typeof foamName !== 'string') return null
+
+    // __ Ищем "ППУ", затем любые нецифровые символы (\D*) и берем ровно 4 цифры (\d{4})
+    const match = foamName.match(/ППУ\D*(\d{4})/)
+    return match ? Number(match[1]) / 100 : null
+}
+
+// __ Получаем ширину блока из названия ППУ в метрах
+export function getFoamWidthByName(foamName: unknown): number | null {
+    if (typeof foamName !== 'string') return null
+
+    // Ищем "шириной", затем число (целое или с точкой/запятой), пробелы и "см"
+    // не захватив слово вроде "см³" или продолжение слова
+    const match = foamName.match(/шириной\s+(\d+(?:[.,]\d+)?)\s*см(?![а-яёa-z0-9_])/i)
+
+    if (!match) return null
+
+    return Number(match[1].replace(',', '.')) / 100
+}
+
+
+
+
+// --- -------------------------------------------------------------------------------------
+// --- ------------------ Вспомогательные функции для печати СЗ ----------------------------
+// --- -------------------------------------------------------------------------------------
+
+// __ Получаем Название Заявок для Заголовка
+export function getPrintTaskTitle(printData: IMatrixManufactureTask | undefined, isUnionTask: boolean) {
+    if (isUnionTask) {
+        const orderTitlesSet = new Set<string>()
+        printData?.groups.forEach(group => {
+            group.group_lines.forEach(line => {
+                if (line.order_line.order_title) {
+                    orderTitlesSet.add(line.order_line.order_title)
+                }
+            })
+        })
+
+        const titles = Array.from(orderTitlesSet).join(' + ')
+        return `Объединение СЗ (${titles})`
+    }
+    return `${printData?.task.order.client.short_name} №${printData?.task.order.order_no_str} (${printData?.task.order.code_1c})`
+}
+
+
+
+
+
+
+
+// --- -------------------------------------------------------------------------------------
+
+
+
+
+
 // --- -------------------------------------------------------------------------------------
 // __ Функция-помощник: говорит TS, является ли item типом IAssemblyTaskLineSector (для функционала)
 function isAssemblyTaskLineSector(item: unknown): item is IAssemblyTaskLineSector {

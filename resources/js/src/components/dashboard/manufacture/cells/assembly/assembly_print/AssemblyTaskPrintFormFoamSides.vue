@@ -7,7 +7,7 @@
                 <span class="lg">Шрифт печати: <b>{{ fontSize }}px</b></span>
                 <button class="zoom-btn" @click="changeFontSize(-1)">-</button>
                 <button class="zoom-btn" @click="changeFontSize(1)">+</button>
-                <button class="zoom-btn reset-btn" @click="fontSize = DEFAULT_FONT_SIZE; counter = 1">Сброс</button>
+                <button class="zoom-btn reset-btn" @click="fontSize = DEFAULT_FONT_SIZE">Сброс</button>
             </div>
 
             <button class="print-btn" @click="handlePrint">Распечатать сменное задание</button>
@@ -33,6 +33,12 @@
                 <th rowspan="2">Размер</th>
                 <th rowspan="2">Модель</th>
                 <th rowspan="2">Кол-во</th>
+                <th rowspan="2">Уменьш.</th>
+                <th rowspan="2">Высота борт.</th>
+                <th rowspan="2">Ширина борт.</th>
+                <template v-if="isUnionTask">
+                    <th class="data-td" rowspan="2">Заявка</th>
+                </template>
 
                 <th
                     v-for="(material, idx) of printData?.materials"
@@ -67,6 +73,14 @@
                 <td class="data-td">{{ getOrderLineSize(line.order_line) }}</td>
                 <td>{{ line.order_line.model.name_report }}</td>
                 <td class="data-td">{{ line.order_line.amount }}</td>
+                <td class="data-td">{{ line.order_line.model.size_decrease ?? '' }}</td>
+                <td class="data-td">{{ line.order_line.model.side_height ?? '' }}</td>
+                <td class="data-td">{{ line.order_line.model.side_width ?? '' }}</td>
+
+                <!-- __ Название Заявки -->
+                <template v-if="isUnionTask">
+                    <td class="data-td">{{ line.order_line.order_title }}</td>
+                </template>
 
                 <!-- __ Данные по Бортам -->
                 <template
@@ -78,8 +92,8 @@
                         <td></td>
                     </template>
                     <template v-else>
-                        <td class="data-td">{{ getMaterialDisplayText(materials, ASSEMBLE_FOAM_DETAIL_TYPE_SIDE) }}</td>
-                        <td class="data-td">{{ getMaterialDisplayText(materials, ASSEMBLE_FOAM_DETAIL_TYPE_TOR) }}</td>
+                        <td class="data-td whitespace-pre-line">{{ getMaterialDisplayText(materials, ASSEMBLE_FOAM_DETAIL_TYPE_SIDE) }}</td>
+                        <td class="data-td whitespace-pre-line">{{ getMaterialDisplayText(materials, ASSEMBLE_FOAM_DETAIL_TYPE_TOR) }}</td>
                     </template>
                 </template>
 
@@ -87,17 +101,72 @@
                 <!--<td class="empty-cell"></td>-->
             </tr>
 
+            <!-- __ Итого по группе -->
             <tr>
-                <td :colspan="DEFAULT_COL_SPAN" class="text-right font-bold">Итого по группе:</td>
-                <template v-for="(material, idx) of printData?.materials" :key="`sub-${idx}`">
-                    <td>{{ getMaterialTotalDisplayText(group, idx, ASSEMBLE_FOAM_DETAIL_TYPE_SIDE) }}</td>
-                    <td>{{ getMaterialTotalDisplayText(group, idx, ASSEMBLE_FOAM_DETAIL_TYPE_TOR) }}</td>
+                <td :colspan="DEFAULT_COL_SPAN + Number(isUnionTask)" class="text-right font-bold">Итого по группе:</td>
+                <template v-for="(material, idxGroup) of printData?.materials" :key="`sub-${idxGroup}`">
+                    <td class="data-td whitespace-pre-line">{{ getMaterialTotalDisplayText_Group(group, idxGroup, ASSEMBLE_FOAM_DETAIL_TYPE_SIDE) }}</td>
+                    <td class="data-td whitespace-pre-line">{{ getMaterialTotalDisplayText_Group(group, idxGroup, ASSEMBLE_FOAM_DETAIL_TYPE_TOR) }}</td>
                 </template>
+            </tr>
+
+            <!-- __ Итого по СЗ -->
+            <template v-if="printData?.groups.length === idx + 1">
+                <tr>
+                    <td :colspan="DEFAULT_COL_SPAN + Number(isUnionTask)" class="text-right font-bold">Итого по СЗ:</td>
+                    <template v-for="(material, idxTotal) of printData?.materials" :key="`total-${idxTotal}`">
+                        <td class="data-td whitespace-pre-line">{{ getMaterialTotalDisplayText(idxTotal, ASSEMBLE_FOAM_DETAIL_TYPE_SIDE) }}</td>
+                        <td class="data-td whitespace-pre-line">{{ getMaterialTotalDisplayText(idxTotal, ASSEMBLE_FOAM_DETAIL_TYPE_TOR) }}</td>
+                    </template>
+                </tr>
+            </template>
+
+            </tbody>
+
+        </table>
+
+        <!-- __ Суммарная информация -->
+        <header class="report-header mb-2 mt-5">
+            <div class="text-[14px]">
+                <h1 class="font-bold">Суммарная информация</h1>
+            </div>
+        </header>
+
+        <table class="production-table">
+            <thead>
+            <tr>
+                <th>ППУ</th>
+                <th>Код</th>
+                <th>Кол-во, шт.</th>
+                <th>Расход, кг</th>
+                <th>Отход, кг</th>
+                <th>Общий расход, кг</th>
+                <th>Объем, м³</th>
+                <th>Кол-во куб., шт.</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <!-- __ Данные по ППУ -->
+            <tr
+                v-for="(agg, idx) of aggregator"
+                :key="idx"
+            >
+                <td class="data-td">{{ agg.name }}</td>
+                <td class="data-td">{{ agg.code_1c }}</td>
+                <td class="data-td">{{ agg.pics }}</td>
+                <td class="data-td">{{ agg.expense_kg.toFixed(2) }}</td>
+                <td class="data-td">{{ agg.rest_kg.toFixed(2) }}</td>
+                <td class="data-td font-bold">{{ agg.total_kg.toFixed(2) }}</td>
+                <td class="data-td">{{ agg.volume.toFixed(2) }}</td>
+                <td class="data-td">{{ agg.cube.toFixed(2) }}</td>
             </tr>
 
             </tbody>
 
         </table>
+
     </div>
 </template>
 
@@ -111,8 +180,18 @@ import { TASK_TO_PRINT_KEY, TASK_TO_PRINT_META_KEY } from '@/app/constants/commo
 import { ASSEMBLE_FOAM_DETAIL_TYPE_SIDE, ASSEMBLE_FOAM_DETAIL_TYPE_TOR, UNION_TASK_ID } from '@/app/constants/assembly.ts'
 
 import { formatDateInFullFormat, /*formatTimeInFullFormat*, formatTimeWithLeadingZeros*/ } from '@/app/helpers/helpers_date'
-import { getOrderLineSize, getSectorSize } from '@/app/helpers/manufacture/helpers_assembly.ts'
+import { getFoamDensityByName, getFoamWidthByName, getOrderLineSize, getPrintTaskTitle, getSectorSize } from '@/app/helpers/manufacture/helpers_assembly.ts'
 
+interface ITotalAggs {
+    pics: number
+    expense_kg: number
+    rest_kg: number
+    total_kg: number
+    volume: number
+    cube: number
+    name: string
+    code_1c: string
+}
 
 const printData = ref<IMatrixManufactureTask>() // массив строк для печати
 const metaData  = ref<Record<string, string>>({})
@@ -120,54 +199,156 @@ const metaData  = ref<Record<string, string>>({})
 
 const isLoading = ref(true)
 
-// let elementCounter = 1
-// let groupCounter   = 1
+// __ Состояние размера шрифта для печати (по умолчанию 9px)
+const DEFAULT_FONT_SIZE = 7
 
-// Состояние размера шрифта для печати (по умолчанию 9px)
-const DEFAULT_FONT_SIZE = 12
-
-const DEFAULT_COL_SPAN = 5
+const DEFAULT_COL_SPAN = 8
 
 const fontSize = ref(DEFAULT_FONT_SIZE)
 
-const actionAt  = computed(() => formatDateInFullFormat(metaData.value?.action_at))
-const taskTitle = computed(() => {
-    if (printData.value?.task.id === UNION_TASK_ID) {
-        return 'Объединение СЗ'
-    }
-    return `${printData.value?.task.order.client.short_name} №${printData.value?.task.order.order_no_str} (${printData.value?.task.order.code_1c})`
+const actionAt    = computed(() => formatDateInFullFormat(metaData.value?.action_at))
+const isUnionTask = computed(() => printData.value?.task.id === UNION_TASK_ID)
+const taskTitle   = computed(() => getPrintTaskTitle(printData.value, isUnionTask.value))
+
+// __ Агрегаторы
+const aggregator = computed<ITotalAggs[]>(() => {
+
+    const aggs: ITotalAggs[] = []
+
+    printData.value?.materials.forEach((material, idx) => {
+        let pics       = 0
+        let expense_kg = 0
+        let total_kg   = 0
+        let rest_kg    = 0
+
+        printData.value?.groups.forEach(group => {
+            group.group_lines.forEach(line => {
+                if (line.materials_array[idx]) {
+                    line.materials_array[idx].forEach(sector => {
+                        pics += sector.amount
+                        expense_kg += sector.expense
+                        rest_kg += sector.rest
+                        total_kg += sector.total
+                    })
+                }
+            })
+        })
+
+        const foamDensity = getFoamDensityByName(material.name)
+        const volume      = foamDensity ? total_kg / foamDensity : 0
+
+        const foamBlockWidth = getFoamWidthByName(material.name)
+        const cube           = foamBlockWidth ? volume / (2 * 1.25 * foamBlockWidth) : 0
+
+        const agg: ITotalAggs = {
+            pics,
+            expense_kg,
+            rest_kg,
+            total_kg,
+            volume,
+            cube,
+            name   : material.name,
+            code_1c: material.code_1c,
+        }
+
+        aggs[idx] = agg
+    })
+
+    return aggs
 })
 
-const groupColSpan = computed(() => (printData.value?.materials.length || 0) * 2 + DEFAULT_COL_SPAN)
+// __ Форматирование таблицы (1 столбец под название Заявки)
+const groupColSpan = computed(() => (printData.value?.materials.length || 0) * 2 + DEFAULT_COL_SPAN + (isUnionTask.value ? 1 : 0))
 
+// __ Общее колтчество изделий в группе
 const getGroupAmount = (group: IMatrixManufactureGroup) => {
     return group.group_lines.reduce((acc, line) => acc + line.order_line.amount, 0)
 }
 
+// __ Надпись в самой ячейке
 const getMaterialDisplayText = (materials: IAssemblyTaskLineSector[], detailType: typeof ASSEMBLE_FOAM_DETAIL_TYPE_SIDE | typeof ASSEMBLE_FOAM_DETAIL_TYPE_TOR) => {
     let result: string = ''
     materials.forEach(sector => {
         if (sector.detail_type === detailType) {
-            result += `${getSectorSize(sector)} - ${sector.amount} шт. `
+            result += `${getSectorSize(sector)} - ${sector.amount} шт.\n `
         }
     })
     return result.trim()
 }
 
-const getMaterialTotalDisplayText = (
+
+// __ Вспомогательная, для подсчета Итого
+const getMemMap = (
     group: IMatrixManufactureGroup,
-    idx: number,
+    idx: number, // индекс материала
     detailType: typeof ASSEMBLE_FOAM_DETAIL_TYPE_SIDE | typeof ASSEMBLE_FOAM_DETAIL_TYPE_TOR
 ) => {
+    const memMap = new Map<string, number>()
+
+    group.group_lines.forEach(line => {
+        if (line.materials_array[idx]) {
+            line.materials_array[idx].forEach(sector => {
+                if (sector.detail_type === detailType) {
+
+                    const sectorSize = getSectorSize(sector)
+                    if (!memMap.has(sectorSize)) {
+                        memMap.set(sectorSize, sector.amount)
+                    } else {
+                        const amount = memMap.get(sectorSize) || 0
+                        memMap.set(sectorSize, amount + sector.amount)
+                    }
+                }
+
+            })
+        }
+    })
+
+    return memMap
+}
+
+// __ Итого по группе
+const getMaterialTotalDisplayText_Group = (
+    group: IMatrixManufactureGroup,
+    idx: number, // индекс материала
+    detailType: typeof ASSEMBLE_FOAM_DETAIL_TYPE_SIDE | typeof ASSEMBLE_FOAM_DETAIL_TYPE_TOR
+) => {
+    const memMap = getMemMap(group, idx, detailType)
+
     let result: string = ''
-    // materials.forEach(sector => {
-    //     if (sector.detail_type === detailType) {
-    //         result += `${getSectorSize(sector)} - ${sector.amount} шт. `
-    //     }
-    // })
+    memMap.forEach((amount, size) => {
+        result += `${size} - ${amount} шт.\n`
+    })
+
     return result.trim()
 }
 
+
+// __ Итого по СЗ
+const getMaterialTotalDisplayText = (
+    idx: number, // индекс материала
+    detailType: typeof ASSEMBLE_FOAM_DETAIL_TYPE_SIDE | typeof ASSEMBLE_FOAM_DETAIL_TYPE_TOR
+) => {
+
+    const resultMemMap = new Map<string, number>()
+    printData.value?.groups.forEach(group => {
+        const memMap = getMemMap(group, idx, detailType)
+        memMap.forEach((amount, size) => {
+            if (!resultMemMap.has(size)) {
+                resultMemMap.set(size, amount)
+            } else {
+                const memAmount = resultMemMap.get(size) || 0
+                resultMemMap.set(size, memAmount + amount)
+            }
+        })
+    })
+
+    let result: string = ''
+    resultMemMap.forEach((amount, size) => {
+        result += `${size} - ${amount} шт.\n`
+    })
+
+    return result.trim()
+}
 
 // Функция изменения размера
 const changeFontSize = (delta: number) => {
@@ -175,7 +356,7 @@ const changeFontSize = (delta: number) => {
     // groupCounter   = 1
 
     const newSize = fontSize.value + delta
-    if (newSize >= 10 && newSize <= 20) {
+    if (newSize >= 5 && newSize <= 20) {
         fontSize.value = newSize
     }
 }
@@ -207,12 +388,10 @@ onMounted(() => {
     isLoading.value = false
 })
 
-
 </script>
 
 
 <style scoped>
-
 
 /* Стили для панели управления кнопками */
 .controls-panel {
@@ -294,7 +473,7 @@ onMounted(() => {
 }
 
 .group-header {
-    @apply text-base;
+    /*@apply text-sm;*/
     background: #f1f2f6;
     font-weight: bold;
 }
@@ -317,6 +496,10 @@ onMounted(() => {
 
 /* МАГИЯ ПЕЧАТИ */
 @media print {
+    .group-header {
+        font-size: 1.15em !important;
+    }
+
     .no-print {
         display: none !important;
     }
@@ -352,7 +535,8 @@ onMounted(() => {
 
     @page {
         margin: 1cm;
-        size: portrait;
+        size: landscape;
+        /*size: portrait;*/
     }
 }
 </style>

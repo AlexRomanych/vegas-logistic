@@ -714,20 +714,6 @@ const stopGlobalSelection = () => {
 // __ Печать
 const printTask = () => {
 
-    console.log('Резка')
-    console.log('props.data: ', props.data)
-
-    // router.push({name: 'manufacture.cell.block.task.print'})
-
-    // __ Запоминаем данные для печати
-    // const { globalBlockTaskPrintData } = storeToRefs(blockStore)
-    // globalBlockTaskPrintData.value = blockLinesGroup.value
-    // console.log(props.blockTask)
-
-    // !!! Подготовить данные
-    // const prepareData = {}
-
-    console.log(props.sector.NAME)
 
     let pathName: string | null = null
 
@@ -742,12 +728,38 @@ const printTask = () => {
     }
 
     if (pathName) {
-        localStorage.setItem(TASK_TO_PRINT_KEY, JSON.stringify(props.data))
+
+        // __ Подготавливаем данные, чтобы все не тащить
+        const printData = {
+            task: {
+                id: props.data.task.id,
+                order: props.data.task.order,
+            },
+            materials: props.data.materials,
+            groups: props.data.groups.map(groupItem => {
+                return {
+                    group: groupItem.group,
+                    group_lines: groupItem.group_lines.map(line => {
+                        return {
+                            materials_array: line.materials_array,
+                            order_line: line.order_line,
+                        }
+                    }),
+
+                }
+            })
+        }
+
+        console.log('Резка')
+        console.log('sector: ', props.sector.NAME)
+        console.log('props.data: ', props.data)
+        console.log('printData: ', printData)
+
+        localStorage.setItem(TASK_TO_PRINT_KEY, JSON.stringify(printData))
         localStorage.setItem(TASK_TO_PRINT_META_KEY, JSON.stringify({
             sector   : props.sector,
             action_at: props.day.action_at,
         }))
-
 
         // __ Получаем объект с путем и параметрами
         const routeData = router.resolve({
