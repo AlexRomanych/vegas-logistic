@@ -21,21 +21,21 @@
                 <h1>Сменное задание участка Сборки: <span class="font-semibold">Резка Настилов ППУ</span></h1>
                 <h1>Дата сменного задания: <span class="font-semibold">{{ actionAt }}</span></h1>
                 <h1>Заявка: <span class="font-semibold">{{ taskTitle }}</span></h1>
-                <p>Дата печати: <span class="font-semibold">{{ formatDateInFullFormat(new Date().toDateString()) }}</span></p>
+                <p>Дата печати: <span class="font-semibold">{{ new Date().toLocaleString() }}</span></p>
+                <!--<p>Дата печати: <span class="font-semibold">{{ formatDateInFullFormat(new Date().toDateString()) }}</span></p>-->
             </div>
         </header>
 
         <table class="production-table">
             <thead>
             <tr>
-                <th rowspan="2">#</th>
-                <th rowspan="2">Тип</th>
-                <th rowspan="2">Размер</th>
-                <th rowspan="2">Модель</th>
-                <th rowspan="2">Кол-во</th>
-                <th rowspan="2">Уменьш.</th>
+                <th>#</th>
+                <th>Тип</th>
+                <th>Размер</th>
+                <th>Модель</th>
+                <th>Кол-во</th>
                 <template v-if="isUnionTask">
-                    <th class="data-td" rowspan="2">Заявка</th>
+                    <th class="data-td">Заявка</th>
                 </template>
 
                 <th
@@ -64,14 +64,13 @@
                 <td class="data-td">{{ getOrderLineSize(line.order_line) }}</td>
                 <td>{{ line.order_line.model.name_report }}</td>
                 <td class="data-td">{{ line.order_line.amount }}</td>
-                <td class="data-td">{{ line.order_line.model.size_decrease ?? '' }}</td>
 
                 <!-- __ Название Заявки -->
                 <template v-if="isUnionTask">
                     <td class="data-td">{{ line.order_line.order_title }}</td>
                 </template>
 
-                <!-- __ Данные по Бортам -->
+                <!-- __ Данные по Настилам -->
                 <template
                     v-for="(materials, matIdx) of line.materials_array"
                     :key="matIdx"
@@ -107,47 +106,47 @@
 
         </table>
 
-        <!-- __ Суммарная информация -->
-        <header class="report-header mb-2 mt-5">
-            <div class="text-[14px]">
-                <h1 class="font-bold">Суммарная информация</h1>
-            </div>
-        </header>
+        <!--&lt;!&ndash; __ Суммарная информация &ndash;&gt;-->
+        <!--<header class="report-header mb-2 mt-5">-->
+        <!--    <div class="text-[14px]">-->
+        <!--        <h1 class="font-bold">Суммарная информация</h1>-->
+        <!--    </div>-->
+        <!--</header>-->
 
-        <table class="production-table">
-            <thead>
-            <tr>
-                <th>ППУ</th>
-                <th>Код</th>
-                <th>Кол-во, шт.</th>
-                <th>Расход, кг</th>
-                <th>Отход, кг</th>
-                <th>Общий расход, кг</th>
-                <th>Объем, м³</th>
-                <th>Кол-во куб., шт.</th>
-            </tr>
-            </thead>
+        <!--<table class="production-table">-->
+        <!--    <thead>-->
+        <!--    <tr>-->
+        <!--        <th>ППУ</th>-->
+        <!--        <th>Код</th>-->
+        <!--        <th>Кол-во, шт.</th>-->
+        <!--        <th>Расход, кг</th>-->
+        <!--        <th>Отход, кг</th>-->
+        <!--        <th>Общий расход, кг</th>-->
+        <!--        <th>Объем, м³</th>-->
+        <!--        <th>Кол-во куб., шт.</th>-->
+        <!--    </tr>-->
+        <!--    </thead>-->
 
-            <tbody>
+        <!--    <tbody>-->
 
-            <!-- __ Данные по ППУ -->
-            <tr
-                v-for="(agg, idx) of aggregator"
-                :key="idx"
-            >
-                <td class="data-td">{{ agg.name }}</td>
-                <td class="data-td">{{ agg.code_1c }}</td>
-                <td class="data-td">{{ agg.pics }}</td>
-                <td class="data-td">{{ agg.expense_kg.toFixed(2) }}</td>
-                <td class="data-td">{{ agg.rest_kg.toFixed(2) }}</td>
-                <td class="data-td font-bold">{{ agg.total_kg.toFixed(2) }}</td>
-                <td class="data-td">{{ agg.volume.toFixed(2) }}</td>
-                <td class="data-td">{{ agg.cube.toFixed(2) }}</td>
-            </tr>
+        <!--    &lt;!&ndash; __ Данные по ППУ &ndash;&gt;-->
+        <!--    <tr-->
+        <!--        v-for="(agg, idx) of aggregator"-->
+        <!--        :key="idx"-->
+        <!--    >-->
+        <!--        <td class="data-td">{{ agg.name }}</td>-->
+        <!--        <td class="data-td">{{ agg.code_1c }}</td>-->
+        <!--        <td class="data-td">{{ agg.pics }}</td>-->
+        <!--        <td class="data-td">{{ agg.expense_kg.toFixed(2) }}</td>-->
+        <!--        <td class="data-td">{{ agg.rest_kg.toFixed(2) }}</td>-->
+        <!--        <td class="data-td font-bold">{{ agg.total_kg.toFixed(2) }}</td>-->
+        <!--        <td class="data-td">{{ agg.volume.toFixed(2) }}</td>-->
+        <!--        <td class="data-td">{{ agg.cube.toFixed(2) }}</td>-->
+        <!--    </tr>-->
 
-            </tbody>
+        <!--    </tbody>-->
 
-        </table>
+        <!--</table>-->
 
     </div>
 </template>
@@ -161,19 +160,23 @@ import { onMounted, ref, computed } from 'vue'
 import { TASK_TO_PRINT_KEY, TASK_TO_PRINT_META_KEY } from '@/app/constants/common.ts'
 import { UNION_TASK_ID } from '@/app/constants/assembly.ts'
 
-import { formatDateInFullFormat, /*formatTimeInFullFormat*, formatTimeWithLeadingZeros*/ } from '@/app/helpers/helpers_date'
-import { getFoamDensityByName, getFoamWidthByName, getOrderLineSize, getPrintTaskTitle, getSectorSize } from '@/app/helpers/manufacture/helpers_assembly.ts'
+import { formatDateInFullFormat } from '@/app/helpers/helpers_date'
+import {
+    getOrderLineSize,
+    getPrintTaskTitle,
+    getSectorSize
+} from '@/app/helpers/manufacture/helpers_assembly.ts'
 
-interface ITotalAggs {
-    pics: number
-    expense_kg: number
-    rest_kg: number
-    total_kg: number
-    volume: number
-    cube: number
-    name: string
-    code_1c: string
-}
+// interface ITotalAggs {
+//     pics: number
+//     expense_kg: number
+//     rest_kg: number
+//     total_kg: number
+//     volume: number
+//     cube: number
+//     name: string
+//     code_1c: string
+// }
 
 const printData = ref<IMatrixManufactureTask>() // массив строк для печати
 const metaData  = ref<Record<string, string>>({})
@@ -184,7 +187,7 @@ const isLoading = ref(true)
 // __ Состояние размера шрифта для печати (по умолчанию 9px)
 const DEFAULT_FONT_SIZE = 7
 
-const DEFAULT_COL_SPAN = 6
+const DEFAULT_COL_SPAN = 5
 
 const fontSize = ref(DEFAULT_FONT_SIZE)
 
@@ -193,51 +196,51 @@ const isUnionTask = computed(() => printData.value?.task.id === UNION_TASK_ID)
 const taskTitle   = computed(() => getPrintTaskTitle(printData.value, isUnionTask.value))
 
 // __ Агрегаторы
-const aggregator = computed<ITotalAggs[]>(() => {
-
-    const aggs: ITotalAggs[] = []
-
-    printData.value?.materials.forEach((material, idx) => {
-        let pics       = 0
-        let expense_kg = 0
-        let total_kg   = 0
-        let rest_kg    = 0
-
-        printData.value?.groups.forEach(group => {
-            group.group_lines.forEach(line => {
-                if (line.materials_array[idx]) {
-                    line.materials_array[idx].forEach(sector => {
-                        pics += sector.amount
-                        expense_kg += sector.expense
-                        rest_kg += sector.rest
-                        total_kg += sector.total
-                    })
-                }
-            })
-        })
-
-        const foamDensity = getFoamDensityByName(material.name)
-        const volume      = foamDensity ? total_kg / foamDensity : 0
-
-        const foamBlockWidth = getFoamWidthByName(material.name)
-        const cube           = foamBlockWidth ? volume / (2 * 1.25 * foamBlockWidth) : 0
-
-        const agg: ITotalAggs = {
-            pics,
-            expense_kg,
-            rest_kg,
-            total_kg,
-            volume,
-            cube,
-            name   : material.name,
-            code_1c: material.code_1c,
-        }
-
-        aggs[idx] = agg
-    })
-
-    return aggs
-})
+// const aggregator = computed<ITotalAggs[]>(() => {
+//
+//     const aggs: ITotalAggs[] = []
+//
+//     printData.value?.materials.forEach((material, idx) => {
+//         let pics       = 0
+//         let expense_kg = 0
+//         let total_kg   = 0
+//         let rest_kg    = 0
+//
+//         printData.value?.groups.forEach(group => {
+//             group.group_lines.forEach(line => {
+//                 if (line.materials_array[idx]) {
+//                     line.materials_array[idx].forEach(sector => {
+//                         pics += sector.amount
+//                         expense_kg += sector.expense
+//                         rest_kg += sector.rest
+//                         total_kg += sector.total
+//                     })
+//                 }
+//             })
+//         })
+//
+//         const foamDensity = getFoamDensityByName(material.name)
+//         const volume      = foamDensity ? total_kg / foamDensity : 0
+//
+//         const foamBlockWidth = getFoamWidthByName(material.name)
+//         const cube           = foamBlockWidth ? volume / (2 * 1.25 * foamBlockWidth) : 0
+//
+//         const agg: ITotalAggs = {
+//             pics,
+//             expense_kg,
+//             rest_kg,
+//             total_kg,
+//             volume,
+//             cube,
+//             name   : material.name,
+//             code_1c: material.code_1c,
+//         }
+//
+//         aggs[idx] = agg
+//     })
+//
+//     return aggs
+// })
 
 // __ Форматирование таблицы (1 столбец под название Заявки)
 const groupColSpan = computed(() => (printData.value?.materials.length || 0) + DEFAULT_COL_SPAN + (isUnionTask.value ? 1 : 0))

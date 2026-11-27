@@ -404,24 +404,26 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, nextTick, onUnmounted, onMounted, onBeforeUnmount } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import type {
-    IColorTypes,
+    IAssemblyDay,
+    IAssemblySector,
     IAssemblyTask,
     IAssemblyTaskOrderLine,
-    IDividerItem, IMatrixManufactureGroup,
-    IMatrixManufactureTask, IAssemblyDay, IAssemblySector
+    IColorTypes,
+    IDividerItem,
+    IMatrixManufactureGroup,
+    IMatrixManufactureTask
 } from '@/types'
 
 import { CELL_EVENT_ASSEMBLY } from '@/app/constants/cell_events.ts'
 import { TASK_TO_PRINT_KEY, TASK_TO_PRINT_META_KEY } from '@/app/constants/common.ts'
-import { ASSEMBLY_SECTORS, ASSEMBLY_UNION_TASK_NAME, UNION_TASK_ID } from '@/app/constants/assembly.ts'
+import { ASSEMBLY_SECTORS, ASSEMBLY_TASK_SECTOR_LAYER, ASSEMBLY_UNION_TASK_NAME, UNION_TASK_ID } from '@/app/constants/assembly.ts'
 
 import { isTaskLineDone, isTaskLineFalse, isTaskLineReset } from '@/app/helpers/manufacture/helpers_assembly.ts'
 // import { formatTimeWithLeadingZeros, splitDate } from '@/app/helpers/helpers_date'
-
 import AppLabelMultiLineTS from '@/components/ui/labels/AppLabelMultiLineTS.vue'
 import AppLabelTS from '@/components/ui/labels/AppLabelTS.vue'
 import TheDividerLineTS from '@/components/ui/dividers/TheDividerLineTS.vue'
@@ -432,11 +434,9 @@ import OrderItemInfo from '@/components/dashboard/manufacture/cells/assembly/com
 import ManipulateDayFalseReason from '@/components/dashboard/manufacture/cells/assembly/assembly_manipulate_day/ManipulateDayFalseReason.vue'
 import ManageEventsAsync from '@/components/dashboard/manufacture/events/ManageEventsAsync.vue'
 // import ManageTaskManufLines from '@/components/dashboard/manufacture/cells/assembly/assembly_manage/ManageTaskManufLines.vue'
-
 import ManipulateDayTaskLineHeader from '@/components/dashboard/manufacture/cells/assembly/assembly_manipulate_day/ManipulateDayTaskLineHeader.vue'
 import ManipulateDayTaskGroup from '@/components/dashboard/manufacture/cells/assembly/assembly_manipulate_day/ManipulateDayTaskGroup.vue'
 import ManipulateDayTaskLine from '@/components/dashboard/manufacture/cells/assembly/assembly_manipulate_day/ManipulateDayTaskLine.vue'
-import logs from '@/router/routes_logs.ts'
 
 
 interface IProps {
@@ -724,6 +724,11 @@ const printTask = () => {
         case ASSEMBLY_SECTORS.ASSEMBLY_TASK_SECTOR_FOAM_LAYER.NAME:
             pathName = 'manufacture.cell.assembly.task.print.foam.layers'
             break
+        case ASSEMBLY_SECTORS.ASSEMBLY_TASK_SECTOR_LAYER.NAME:
+        case ASSEMBLY_SECTORS.ASSEMBLY_TASK_SECTOR_COCONUT.NAME:
+        case ASSEMBLY_SECTORS.ASSEMBLY_TASK_SECTOR_LATEX.NAME:
+            pathName = 'manufacture.cell.assembly.task.print.thin.layers'
+            break
 
     }
 
@@ -731,18 +736,18 @@ const printTask = () => {
 
         // __ Подготавливаем данные, чтобы все не тащить
         const printData = {
-            task: {
-                id: props.data.task.id,
+            task     : {
+                id   : props.data.task.id,
                 order: props.data.task.order,
             },
             materials: props.data.materials,
-            groups: props.data.groups.map(groupItem => {
+            groups   : props.data.groups.map(groupItem => {
                 return {
-                    group: groupItem.group,
+                    group      : groupItem.group,
                     group_lines: groupItem.group_lines.map(line => {
                         return {
                             materials_array: line.materials_array,
-                            order_line: line.order_line,
+                            order_line     : line.order_line,
                         }
                     }),
 
@@ -750,10 +755,10 @@ const printTask = () => {
             })
         }
 
-        console.log('Резка')
-        console.log('sector: ', props.sector.NAME)
-        console.log('props.data: ', props.data)
-        console.log('printData: ', printData)
+        // console.log('Резка')
+        // console.log('sector: ', props.sector.NAME)
+        // console.log('props.data: ', props.data)
+        // console.log('printData: ', printData)
 
         localStorage.setItem(TASK_TO_PRINT_KEY, JSON.stringify(printData))
         localStorage.setItem(TASK_TO_PRINT_META_KEY, JSON.stringify({

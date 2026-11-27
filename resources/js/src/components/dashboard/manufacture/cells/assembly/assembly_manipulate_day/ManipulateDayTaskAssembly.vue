@@ -472,7 +472,7 @@ import { CELL_EVENT_ASSEMBLY } from '@/app/constants/cell_events.ts'
 import { TASK_TO_PRINT_KEY, TASK_TO_PRINT_META_KEY } from '@/app/constants/common.ts'
 import {
     ASSEMBLY_LINE_LAMIT, ASSEMBLY_LINE_TABLE,
-    ASSEMBLY_LINE_UNDEFINED,
+    ASSEMBLY_LINE_UNDEFINED, ASSEMBLY_SECTORS,
     ASSEMBLY_TASK_DRAFT,
     ASSEMBLY_TASK_SECTOR_LAMIT,
     ASSEMBLY_TASK_SECTOR_TABLE,
@@ -865,32 +865,68 @@ const divideElementAmount = async () => {
 // __ Печать
 const printTask = () => {
 
-    console.log('Ламит + Столы')
-    console.log('props.data: ', props.data)
 
 
-    // router.push({name: 'manufacture.cell.block.task.print'})
+    let pathName: string | null = null
 
-    // __ Запоминаем данные для печати
-    // const { globalBlockTaskPrintData } = storeToRefs(blockStore)
-    // globalBlockTaskPrintData.value = blockLinesGroup.value
-    // console.log(props.blockTask)
+    switch (props.sector.NAME) {
+        case ASSEMBLY_SECTORS.ASSEMBLY_TASK_SECTOR_LAMIT.NAME:
+        case ASSEMBLY_SECTORS.ASSEMBLY_TASK_SECTOR_TABLE.NAME:
+            pathName = 'manufacture.cell.assembly.task.print.assembly.lines'
+            break
 
-    localStorage.setItem(TASK_TO_PRINT_KEY, JSON.stringify(props.data))
-    localStorage.setItem(TASK_TO_PRINT_META_KEY, JSON.stringify({
-        sector  : props.sector,
-    }))
+    }
 
-    // 1. Получаем объект с путем и параметрами
-    const routeData = router.resolve({
-        name: 'manufacture.cell.assembly.task.print',
-        // query: { orderId: id }
-    })
+    if (pathName) {
 
-    // console.log('blockStore.globalBlockTaskPrintData: ', blockStore.globalBlockTaskPrintData)
+        // __ Подготавливаем данные, чтобы все не тащить
+        const printData = {
+            task     : {
+                id   : props.data.task.id,
+                order: props.data.task.order,
+            },
+            materials: props.data.materials,
+            groups   : props.data.groups.map(groupItem => {
+                return {
+                    group      : groupItem.group,
+                    group_assembly_lines: groupItem.group_assembly_lines.map(line => {
+                        return {
+                            ...line,
+                            sector_lines: [],
+                        }
+                    }),
 
-    // 2. Открываем новое окно через стандартный JS
-    window.open(routeData.href, '_blank')
+                    group_lines: groupItem.group_lines.map(line => {
+                        return {
+                            // materials_array: line.materials_array,
+                            order_line     : line.order_line,
+                        }
+                    }),
+
+                }
+            })
+        }
+
+        console.log('Ламит + Столы')
+        console.log('sector: ', props.sector.NAME)
+        console.log('props.data: ', props.data)
+        console.log('printData: ', printData)
+
+        localStorage.setItem(TASK_TO_PRINT_KEY, JSON.stringify(printData))
+        localStorage.setItem(TASK_TO_PRINT_META_KEY, JSON.stringify({
+            sector   : props.sector,
+            action_at: props.day.action_at,
+        }))
+
+        // __ Получаем объект с путем и параметрами
+        const routeData = router.resolve({
+            name: pathName,
+            // query: { orderId: id }
+        })
+
+        // __ Открываем новое окно через стандартный JS
+        window.open(routeData.href, '_blank')
+    }
 }
 
 

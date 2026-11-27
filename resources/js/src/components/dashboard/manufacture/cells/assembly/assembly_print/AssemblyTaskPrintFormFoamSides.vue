@@ -21,7 +21,8 @@
                 <h1>Сменное задание участка Сборки: <span class="font-semibold">Резка Бортов ППУ</span></h1>
                 <h1>Дата сменного задания: <span class="font-semibold">{{ actionAt }}</span></h1>
                 <h1>Заявка: <span class="font-semibold">{{ taskTitle }}</span></h1>
-                <p>Дата печати: <span class="font-semibold">{{ formatDateInFullFormat(new Date().toDateString()) }}</span></p>
+                <p>Дата печати: <span class="font-semibold">{{ new Date().toLocaleString() }}</span></p>
+                <!--<p>Дата печати: <span class="font-semibold">{{ formatDateInFullFormat(new Date().toDateString()) }}</span></p>-->
             </div>
         </header>
 

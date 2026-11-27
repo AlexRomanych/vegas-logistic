@@ -21,21 +21,22 @@
                 <h1>Сменное задание участка Сборки: <span class="font-semibold">Резка Настилов ППУ</span></h1>
                 <h1>Дата сменного задания: <span class="font-semibold">{{ actionAt }}</span></h1>
                 <h1>Заявка: <span class="font-semibold">{{ taskTitle }}</span></h1>
-                <p>Дата печати: <span class="font-semibold">{{ formatDateInFullFormat(new Date().toDateString()) }}</span></p>
+                <p>Дата печати: <span class="font-semibold">{{ new Date().toLocaleString() }}</span></p>
+                <!--<p>Дата печати: <span class="font-semibold">{{ formatDateInFullFormat(new Date().toDateString()) }}</span></p>-->
             </div>
         </header>
 
         <table class="production-table">
             <thead>
             <tr>
-                <th rowspan="2">#</th>
-                <th rowspan="2">Тип</th>
-                <th rowspan="2">Размер</th>
-                <th rowspan="2">Модель</th>
-                <th rowspan="2">Кол-во</th>
-                <th rowspan="2">Уменьш.</th>
+                <th>#</th>
+                <th>Тип</th>
+                <th>Размер</th>
+                <th>Модель</th>
+                <th>Кол-во</th>
+                <th>Уменьш.</th>
                 <template v-if="isUnionTask">
-                    <th class="data-td" rowspan="2">Заявка</th>
+                    <th class="data-td">Заявка</th>
                 </template>
 
                 <th
@@ -71,7 +72,7 @@
                     <td class="data-td">{{ line.order_line.order_title }}</td>
                 </template>
 
-                <!-- __ Данные по Бортам -->
+                <!-- __ Данные по Настилам ППУ -->
                 <template
                     v-for="(materials, matIdx) of line.materials_array"
                     :key="matIdx"

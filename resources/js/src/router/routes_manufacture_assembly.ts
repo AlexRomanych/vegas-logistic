@@ -138,6 +138,16 @@ const assembly = [
         } as IRouteMeta,
     },
 
+    {
+        // ___ Печать Ламит + Столы
+        path     : _MAIN_PREFIX + 'task/print/assembly/lines',
+        name     : 'manufacture.cell.assembly.task.print.assembly.lines',
+        component: () => import('@/components/dashboard/manufacture/cells/assembly/assembly_print/AssemblyTaskPrintFormAssemblyLines.vue'),
+        meta     : {
+            title     : 'Страница печати сменного задания участка Сборки: Линии Сборки',
+            hideNavbar: true,
+        } as IRouteMeta,
+    },
 
 
     {
