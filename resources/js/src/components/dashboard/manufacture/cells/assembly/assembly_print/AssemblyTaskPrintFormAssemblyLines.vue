@@ -144,7 +144,7 @@
 
 
 <script lang="ts" setup>
-import type { IAssemblyTaskLineSector, IMatrixManufactureGroup, IMatrixManufactureTask } from '@/types'
+import type { /*IAssemblyTaskLineSector, */IMatrixManufactureGroup, IMatrixManufactureTask } from '@/types'
 
 import { onMounted, ref, computed } from 'vue'
 
@@ -152,7 +152,7 @@ import { TASK_TO_PRINT_KEY, TASK_TO_PRINT_META_KEY } from '@/app/constants/commo
 import { UNION_TASK_ID } from '@/app/constants/assembly.ts'
 
 import { formatDateInFullFormat, /*formatTimeInFullFormat*, formatTimeWithLeadingZeros*/ } from '@/app/helpers/helpers_date'
-import { /*getFoamDensityByName, getFoamWidthByName,*/ getOrderLineSize, getPrintTaskTitle, getSectorSize } from '@/app/helpers/manufacture/helpers_assembly.ts'
+import { /*getFoamDensityByName, getFoamWidthByName,*/ getOrderLineSize, getPrintTaskTitle, /*getSectorSize*/ } from '@/app/helpers/manufacture/helpers_assembly.ts'
 
 // interface ITotalAggs {
 //     pics: number
@@ -238,72 +238,72 @@ const getGroupAmount = (group: IMatrixManufactureGroup) => {
 }
 
 // __ Надпись в самой ячейке
-const getMaterialDisplayText = (materials: IAssemblyTaskLineSector[]) => {
-    let result: string = ''
-    materials.forEach(sector => {
-        result += `${getSectorSize(sector)} - ${sector.amount} шт.\n `
-    })
-    return result.trim()
-}
-
-
-// __ Вспомогательная, для подсчета Итого
-const getMemMap = (group: IMatrixManufactureGroup, idx: number) => {
-    const memMap = new Map<string, number>()
-
-    group.group_lines.forEach(line => {
-        if (line.materials_array[idx]) {
-            line.materials_array[idx].forEach(sector => {
-                const sectorSize = getSectorSize(sector)
-                if (!memMap.has(sectorSize)) {
-                    memMap.set(sectorSize, sector.amount)
-                } else {
-                    const amount = memMap.get(sectorSize) || 0
-                    memMap.set(sectorSize, amount + sector.amount)
-                }
-            })
-        }
-    })
-
-    return memMap
-}
-
-// __ Итого по группе
-const getMaterialTotalDisplayText_Group = (group: IMatrixManufactureGroup, idx: number) => {
-    const memMap = getMemMap(group, idx)
-
-    let result: string = ''
-    memMap.forEach((amount, size) => {
-        result += `${size} - ${amount} шт.\n`
-    })
-
-    return result.trim()
-}
-
-
-// __ Итого по СЗ
-const getMaterialTotalDisplayText = (idx: number) => {
-
-    const resultMemMap = new Map<string, number>()
-    printData.value?.groups.forEach(group => {
-        const memMap = getMemMap(group, idx)
-        memMap.forEach((amount, size) => {
-            if (!resultMemMap.has(size)) {
-                resultMemMap.set(size, amount)
-            } else {
-                const memAmount = resultMemMap.get(size) || 0
-                resultMemMap.set(size, memAmount + amount)
-            }
-        })
-    })
-
-    let result: string = ''
-    resultMemMap.forEach((amount, size) => {
-        result += `${size} - ${amount} шт.\n`
-    })
-
-    return result.trim()
-}
+// const getMaterialDisplayText = (materials: IAssemblyTaskLineSector[]) => {
+//     let result: string = ''
+//     materials.forEach(sector => {
+//         result += `${getSectorSize(sector)} - ${sector.amount} шт.\n `
+//     })
+//     return result.trim()
+// }
+//
+//
+// // __ Вспомогательная, для подсчета Итого
+// const getMemMap = (group: IMatrixManufactureGroup, idx: number) => {
+//     const memMap = new Map<string, number>()
+//
+//     group.group_lines.forEach(line => {
+//         if (line.materials_array[idx]) {
+//             line.materials_array[idx].forEach(sector => {
+//                 const sectorSize = getSectorSize(sector)
+//                 if (!memMap.has(sectorSize)) {
+//                     memMap.set(sectorSize, sector.amount)
+//                 } else {
+//                     const amount = memMap.get(sectorSize) || 0
+//                     memMap.set(sectorSize, amount + sector.amount)
+//                 }
+//             })
+//         }
+//     })
+//
+//     return memMap
+// }
+//
+// // __ Итого по группе
+// const getMaterialTotalDisplayText_Group = (group: IMatrixManufactureGroup, idx: number) => {
+//     const memMap = getMemMap(group, idx)
+//
+//     let result: string = ''
+//     memMap.forEach((amount, size) => {
+//         result += `${size} - ${amount} шт.\n`
+//     })
+//
+//     return result.trim()
+// }
+//
+//
+// // __ Итого по СЗ
+// const getMaterialTotalDisplayText = (idx: number) => {
+//
+//     const resultMemMap = new Map<string, number>()
+//     printData.value?.groups.forEach(group => {
+//         const memMap = getMemMap(group, idx)
+//         memMap.forEach((amount, size) => {
+//             if (!resultMemMap.has(size)) {
+//                 resultMemMap.set(size, amount)
+//             } else {
+//                 const memAmount = resultMemMap.get(size) || 0
+//                 resultMemMap.set(size, memAmount + amount)
+//             }
+//         })
+//     })
+//
+//     let result: string = ''
+//     resultMemMap.forEach((amount, size) => {
+//         result += `${size} - ${amount} шт.\n`
+//     })
+//
+//     return result.trim()
+// }
 
 // Функция изменения размера
 const changeFontSize = (delta: number) => {
