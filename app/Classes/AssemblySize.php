@@ -35,10 +35,18 @@ class AssemblySize
     //private const FOAM_LAYER_TITLE_AMOUNT_2 = 'НастилКоличество2';
 
     // __ Тонкий Настил
-    private const THIN_LAYER_TITLE_WIDTH = 'НастилШирина';
-    private const THIN_LAYER_TITLE_LENGTH = 'НастилДлина';
     private const THIN_LAYER_TITLE_HEIGHT = 'ТолщинаНастила';
+    private const THIN_LAYER_TITLE_WIDTH = 'НастШирина';
+    private const THIN_LAYER_TITLE_WIDTH_2 = 'НастШирина2';
+    private const THIN_LAYER_TITLE_LENGTH = 'НастДлина';
+    private const THIN_LAYER_TITLE_LENGTH_2 = 'НастДлина2';
     private const THIN_LAYER_TITLE_AMOUNT = 'КоличествоДеталей';
+    private const THIN_LAYER_TITLE_AMOUNT_2 = 'КоличествоДеталей2';
+
+    //private const THIN_LAYER_TITLE_WIDTH = 'НастилШирина';
+    //private const THIN_LAYER_TITLE_LENGTH = 'НастилДлина';
+    //private const THIN_LAYER_TITLE_HEIGHT = 'ТолщинаНастила';
+    //private const THIN_LAYER_TITLE_AMOUNT = 'КоличествоДеталей';
 
 
     private int $widthDetail = 0;
@@ -110,41 +118,83 @@ class AssemblySize
                 break;
 
             case AssemblyTask::ASSEMBLY_TASK_SECTOR_LAYER:  // __ Тонкий настил
+
                 $scope = $this->parseScope();
 
                 if (!is_null($scope)) {
-                    // __ тонкий Настил
+
+                    // __ Тонкий Настил
+
+                    $this->details[] = [
+                        'width'  => isset($scope[self::THIN_LAYER_TITLE_WIDTH]) ? $scope[self::THIN_LAYER_TITLE_WIDTH] * 1000 : 0,
+                        'length' => isset($scope[self::THIN_LAYER_TITLE_LENGTH]) ? $scope[self::THIN_LAYER_TITLE_LENGTH] * 1000 : 0,
+                        'height' => isset($scope[self::THIN_LAYER_TITLE_HEIGHT]) ? $scope[self::THIN_LAYER_TITLE_HEIGHT] * 1000 : 0,
+                        'amount' => $scope[self::THIN_LAYER_TITLE_AMOUNT] ?? 0,
+                    ];
+
+                    // __ Тонкий Настил (Возможный дополнительный второй настил)
                     if (
-                        isset($scope[self::THIN_LAYER_TITLE_WIDTH]) &&
-                        isset($scope[self::THIN_LAYER_TITLE_LENGTH]) &&
-                        //isset($scope[self::THIN_LAYER_TITLE_HEIGHT]) && // __ не учавствует в расчетах
                         isset($scope[self::THIN_LAYER_TITLE_AMOUNT])
+                        && isset($scope[self::THIN_LAYER_TITLE_AMOUNT_2])
+                        && $scope[self::THIN_LAYER_TITLE_AMOUNT_2] > 0
                     ) {
                         $this->details[] = [
-                            'width'  => $scope[self::THIN_LAYER_TITLE_WIDTH] * 10,
-                            'length' => $scope[self::THIN_LAYER_TITLE_LENGTH] * 10,
-                            'height' => 0,
-                            //'height' => $scope[self::THIN_LAYER_TITLE_HEIGHT] * 10,
-                            'amount' => $scope[self::THIN_LAYER_TITLE_AMOUNT],
+                            'width'  => isset($scope[self::THIN_LAYER_TITLE_WIDTH_2]) ? $scope[self::THIN_LAYER_TITLE_WIDTH_2] * 1000 : 0,
+                            'length' => isset($scope[self::THIN_LAYER_TITLE_LENGTH_2]) ? $scope[self::THIN_LAYER_TITLE_LENGTH_2] * 1000 : 0,
+                            'height' => isset($scope[self::THIN_LAYER_TITLE_HEIGHT]) ? $scope[self::THIN_LAYER_TITLE_HEIGHT] * 10 : 1000,
+                            'amount' => $scope[self::THIN_LAYER_TITLE_AMOUNT_2],
                         ];
-                        break;
                     }
+
+                    break;
                 }
 
-                $this->widthDetail  = $this->width * 10;
-                $this->lengthDetail = $this->length * 10;
-                //$this->heightDetail = $this->height * 10;
-                $this->amountDetail = 1;
-
+                // __ Настил
                 $this->details[] = [
-                    'width'  => $this->width * 10,
-                    'length' => $this->length * 10,
+                    'width'  => 0,
+                    'length' => 0,
                     'height' => 0,
-                    //'height' => $this->height * 10,
                     'amount' => 1,
                 ];
 
                 break;
+
+
+                //$scope = $this->parseScope();
+                //
+                //if (!is_null($scope)) {
+                //    // __ тонкий Настил
+                //    if (
+                //        isset($scope[self::THIN_LAYER_TITLE_WIDTH]) &&
+                //        isset($scope[self::THIN_LAYER_TITLE_LENGTH]) &&
+                //        //isset($scope[self::THIN_LAYER_TITLE_HEIGHT]) && // __ не учавствует в расчетах
+                //        isset($scope[self::THIN_LAYER_TITLE_AMOUNT])
+                //    ) {
+                //        $this->details[] = [
+                //            'width'  => $scope[self::THIN_LAYER_TITLE_WIDTH] * 10,
+                //            'length' => $scope[self::THIN_LAYER_TITLE_LENGTH] * 10,
+                //            'height' => 0,
+                //            //'height' => $scope[self::THIN_LAYER_TITLE_HEIGHT] * 10,
+                //            'amount' => $scope[self::THIN_LAYER_TITLE_AMOUNT],
+                //        ];
+                //        break;
+                //    }
+                //}
+                //
+                //$this->widthDetail  = $this->width * 10;
+                //$this->lengthDetail = $this->length * 10;
+                ////$this->heightDetail = $this->height * 10;
+                //$this->amountDetail = 1;
+                //
+                //$this->details[] = [
+                //    'width'  => $this->width * 10,
+                //    'length' => $this->length * 10,
+                //    'height' => 0,
+                //    //'height' => $this->height * 10,
+                //    'amount' => 1,
+                //];
+                //
+                //break;
 
             case AssemblyTask::ASSEMBLY_TASK_SECTOR_FOAM_LAYER: // __ ППУ Настил
                 // --- 11.11.2026

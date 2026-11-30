@@ -16,7 +16,7 @@ class Worker extends Model
     ];
 
 
-    // ___ Scopes
+    // Scopes
     public function scopeActive($query)
     {
         // __ Возвращаем только активных сотрудников
