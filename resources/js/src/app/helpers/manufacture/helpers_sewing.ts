@@ -519,7 +519,7 @@ export function getCoverSizeString(item: ISewingTaskLine | ISewingTaskOrderLine)
 
     return round(workData.dims.width).toString() + 'x' +
         round(workData.dims.length).toString() + 'x' +
-        round(height).toString()
+        round(height * 100).toString()
 }
 
 
