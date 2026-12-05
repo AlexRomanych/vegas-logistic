@@ -236,7 +236,7 @@ final class AssemblyService
             AssemblyTask::ASSEMBLY_TASK_SECTOR_COCONUT    => ['000000003'],
             AssemblyTask::ASSEMBLY_TASK_SECTOR_LAYER      => ['000000447'],
             AssemblyTask::ASSEMBLY_TASK_SECTOR_FOAM_SIDE,
-            AssemblyTask::ASSEMBLY_TASK_SECTOR_FOAM_LAYER => ['000000021'],
+            AssemblyTask::ASSEMBLY_TASK_SECTOR_FOAM_LAYER => ['000000021', '000001933'], // __ ППУ + AirFoam
             default                                       => [''],
         };
 
