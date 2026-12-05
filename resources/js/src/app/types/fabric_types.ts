@@ -233,6 +233,8 @@ export interface IFabricMachineItem {
     schema: IFabricSchema
 }
 
+
+// __ Стегальная машина (СМ)
 export interface IFabricMachine {
     id: number
     active: boolean

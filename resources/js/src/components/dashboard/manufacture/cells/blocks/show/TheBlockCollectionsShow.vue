@@ -254,6 +254,7 @@
                                     class="cursor-pointer"
                                     rounded="4"
                                     text-size="mini"
+                                    title="Добавить новую Коллекцию Блоков"
                                     type="warning"
                                     width="w-[64px]"
                                 />
@@ -267,6 +268,7 @@
                                     class="cursor-pointer"
                                     rounded="4"
                                     text-size="mini"
+                                    title="Добавить новый Блок"
                                     type="warning"
                                     width="w-[64px]"
                                 />
@@ -279,6 +281,7 @@
                                 class="cursor-pointer"
                                 rounded="4"
                                 text-size="mini"
+                                title="Синхронизировать трудозатраты в СЗ"
                                 type="indigo"
                                 width="w-[64px]"
                                 @click="productivitySync"

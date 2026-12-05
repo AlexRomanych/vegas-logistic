@@ -404,13 +404,11 @@ export const useFabricsStore = defineStore('fabrics', () => {
         return result.machine
     }
 
-    // Attract: Меняем статус стегальной машины по id
+    // __ Меняем статус стегальной машины по id
     const setFabricsMachineStatusById = async (id, active) => {
         const result = await jwtPatch(URL_FABRICS_MACHINE_SET_ACTIVE, {id, active})
-
-        console.log('store: setFabricsMachineStatusById: ', result)
-
-        return result.machine
+        console.log('FabricsStore: setFabricsMachineStatusById: ', result)
+        return result
     }
 
     // Attract: Загрузка расхода ПС на сервер из отчета 1С - СВПМ

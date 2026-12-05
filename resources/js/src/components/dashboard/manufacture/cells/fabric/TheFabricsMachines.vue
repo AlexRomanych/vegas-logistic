@@ -1,292 +1,419 @@
 <template>
-    <div class="ml-2 mt-2">
+    <div v-if="!isLoading" class="ml-2 mt-2">
 
-        <!-- attract: Шапка таблицы -->
+        <!-- __ Шапка таблицы -->
         <div class="sticky top-0 flex p-1 mb-1 bg-blue-200 border-2 rounded-lg border-blue-700 max-w-fit">
 
-            <!-- attract: Код СМ (id) -->
-            <AppLabelMultiLine
-                :text="render.id.header"
-                :title="render.id.title"
-                :type="render.id.type(true)"
-                :width="render.id.width"
-                align="center"
-                class="header-item"
-                text-size="normal"
-            />
+            <!-- __ Код СМ (id) -->
+            <div>
+                <AppLabelMultilineTSWrapper :render-object="render.id"/>
+                <AppInputTextTSWrapper v-model="idFilter" :render-object="render.id"/>
+            </div>
 
-            <!-- attract: Название СМ -->
-            <AppLabelMultiLine
-                :text="render.name.header"
-                :title="render.name.title"
-                :type="render.name.type(true)"
-                :width="render.name.width"
-                align="center"
-                class="header-item"
-                text-size="normal"
-            />
+            <!-- __ Название СМ -->
+            <div>
+                <AppLabelMultilineTSWrapper :render-object="render.name"/>
+                <AppInputTextTSWrapper v-model="nameFilter" :render-object="render.name"/>
+            </div>
 
-            <!-- attract: Сокращенное название СМ -->
-            <AppLabelMultiLine
-                :text="render.shortName.header"
-                :title="render.shortName.title"
-                :type="render.shortName.type(true)"
-                :width="render.shortName.width"
-                align="center"
-                class="header-item"
-                text-size="normal"
-            />
+            <!-- __ Сокращенное название СМ -->
+            <div>
+                <AppLabelMultilineTSWrapper :render-object="render.shortName"/>
+                <AppInputTextTSWrapper v-model="shortNameFilter" :render-object="render.shortName"/>
+            </div>
 
-            <!-- attract: Статус СМ -->
-            <AppLabelMultiLine
-                :text="render.active.header"
-                :title="render.active.title"
-                :type="render.active.type(true)"
-                :width="render.active.width"
-                align="center"
-                class="header-item"
-                text-size="normal"
-            />
+            <!-- __ Статус СМ -->
+            <div>
+                <AppLabelMultilineTSWrapper :render-object="render.active"/>
+                <!--<AppInputTextTSWrapper v-model="activeFilter" :render-object="render.active"/>-->
+            </div>
 
-            <!-- attract: Изменить статус СМ -->
-            <AppLabelMultiLine
-                :text="render.activeChange.header"
-                :title="render.activeChange.title"
-                :type="render.activeChange.type(true)"
-                :width="render.activeChange.width"
-                align="center"
-                class="header-item"
-                text-size="normal"
-            />
+            <!-- __ Изменить статус СМ -->
+            <div>
+                <AppLabelMultilineTSWrapper :render-object="render.activeChange"/>
+            </div>
 
-            <!-- attract: Описание СМ -->
-            <AppLabelMultiLine
-                :text="render.description.header"
-                :title="render.description.title"
-                :type="render.description.type(true)"
-                :width="render.description.width"
-                align="center"
-                class="header-item"
-                text-size="normal"
-            />
+            <!-- __ Описание СМ -->
+            <div>
+                <AppLabelMultilineTSWrapper :render-object="render.description"/>
+                <AppInputTextTSWrapper v-model="descriptionFilter" :render-object="render.description"/>
+            </div>
+
+            <div>
+                <div class="flex">
+                    <!-- __ + Стегальная Машина -->
+                    <router-link :to="{ name: 'manufacture.cell.fabrics.machines.create' }">
+                        <AppLabelMultiLineTS
+                            :text="['➕', 'СМ']"
+                            align="center"
+                            class="cursor-pointer"
+                            rounded="4"
+                            text-size="mini"
+                            type="warning"
+                            width="w-[50px]"
+                        />
+                    </router-link>
+
+                </div>
+                <!-- __ Сброс фильтров -->
+                <div class="mt-[6px]">
+                    <AppLabelTS
+                        id="filters-reset"
+                        align="center"
+                        class="cursor-pointer"
+                        height="h-[29px]"
+                        rounded="4"
+                        text="Сброс"
+                        text-size="mini"
+                        type="orange"
+                        width="w-[50px]"
+                        @click="resetFilters"
+                    />
+                </div>
+            </div>
 
         </div>
 
 
-        <!-- attract: Сами данные -->
+        <!-- __ Сами данные -->
         <div class="p-1 mb-1 bg-blue-100 border-2 rounded-lg border-blue-600 max-w-fit">
 
-            <div v-for="fabricMachine in fabricsMachines" :key="fabricMachine.id" class="flex">
+            <div v-for="fabricMachine of fabricsMachinesRender" :key="fabricMachine.id" class="flex">
 
-                <!-- attract: Код СМ (id) -->
-                <AppLabel
-                    :text="render.id.data(fabricMachine)"
-                    :title="render.id.title"
-                    :type="render.id.type()"
-                    :width="render.id.width"
+                <!-- __ Код СМ (id) -->
+                <!-- __ id -->
+                <AppLabelTSWrapper :arg="fabricMachine" :render-object="render.id"/>
+
+                <!-- __ Название СМ -->
+                <AppLabelTSWrapper :arg="fabricMachine" :render-object="render.name"/>
+
+                <!-- __ Сокращенное название СМ -->
+                <AppLabelTSWrapper :arg="fabricMachine" :render-object="render.shortName"/>
+
+                <!-- __ Статус СМ -->
+                <AppLabelTSWrapper :arg="fabricMachine" :render-object="render.active"/>
+
+                <!-- __ Изменить статус СМ -->
+                <AppLabelTSWrapper
+                    :arg="fabricMachine"
+                    :render-object="render.activeChange"
+                    @dblclick="toggleStatus(fabricMachine)"
+                />
+
+                <!-- __ Описание СМ -->
+                <AppLabelTSWrapper :arg="fabricMachine" :render-object="render.description"/>
+
+                <!-- __ Удалить -->
+                <AppLabelTS
+                    v-if="CAN_DELETE"
                     align="center"
+                    rounded="4"
+                    text="🗑️"
                     text-size="mini"
+                    type="danger"
+                    width="w-[50px]"
+                    @click="deleteMachine(fabricMachine)"
                 />
 
-                <!-- attract: Название СМ -->
-                <AppLabel
-                    :text="render.name.data(fabricMachine)"
-                    :title="render.name.title"
-                    :type="render.name.type()"
-                    :width="render.name.width"
-                    align="center"
-                    text-size="mini"
-                />
-
-                <!-- attract: Сокращенное название СМ -->
-                <AppLabel
-                    :text="render.shortName.data(fabricMachine)"
-                    :title="render.shortName.title"
-                    :type="render.shortName.type()"
-                    :width="render.shortName.width"
-                    align="center"
-                    text-size="mini"
-                />
-
-                <!-- attract: Статус СМ -->
-                <AppLabel
-                    :text="render.active.data(fabricMachine)"
-                    :title="render.active.title"
-                    :type="render.active.type(false, fabricMachine)"
-                    :width="render.active.width"
-                    align="center"
-                    text-size="mini"
-                />
-
-                <!-- attract: Изменить статус СМ -->
-                <AppLabel
-                    :text="render.activeChange.data(fabricMachine)"
-                    :title="render.activeChange.title"
-                    :type="render.activeChange.type(false, fabricMachine)"
-                    :width="render.activeChange.width"
-                    align="center"
-                    class="cursor-pointer"
-                    text-size="mini"
-                    @click="toggleStatus(fabricMachine)"
-                />
-
-                <!-- attract: Описание СМ -->
-                <AppLabel
-                    :text="render.description.data(fabricMachine)"
-                    :title="render.description.title"
-                    :type="render.description.type()"
-                    :width="render.description.width"
-                    align="left"
-                    text-size="mini"
-                />
-
+                <!-- __ Редактировать -->
+                <router-link :to="{name: 'manufacture.cell.fabrics.machines.edit', params: {id: fabricMachine.id}}">
+                    <AppLabelTS
+                        v-if="CAN_EDIT"
+                        align="center"
+                        rounded="4"
+                        text="✏️"
+                        text-size="mini"
+                        type="warning"
+                        width="w-[50px]"
+                    />
+                </router-link>
             </div>
 
         </div>
 
     </div>
 
-    <!-- attract: Модальное окно для подтверждений -->
-    <AppModalAsyncMultiLine
-        ref="appModalAsync"
-        :text="modalText"
-        :type="modalType"
-        mode="confirm"
-    />
-
-    <!-- attract: Callout -->
-    <AppCallout
-        :show="calloutShow"
-        :text="calloutText"
-        :type="calloutType"
+    <!-- __ Модальное окно для сообщений -->
+    <AppModalAsyncMultilineTS
+        ref="appModalAsyncMultilineTS"
+        :align="modalInfoAlign"
+        :mode="modalInfoMode"
+        :text="modalInfoText"
+        :type="modalInfoType"
+        width="w-[600px]"
     />
 
 </template>
 
-<script setup>
+<script lang="ts" setup>
+import { reactive, ref, onMounted, computed } from 'vue'
+import type { IColorTypes, IFabricMachine, IRenderData } from '@/types'
 
-import {reactive, ref} from 'vue'
+import { useFabricsStore } from '@/stores/FabricsStore.js'
 
-import {useFabricsStore} from '/resources/js/src/stores/FabricsStore.js'
+import AppLabelMultilineTSWrapper
+    from '@/components/dashboard/manufacture/cells/components/AppLabelMultilineTSWrapper.vue'
+import AppLabelTSWrapper from '@/components/dashboard/manufacture/cells/components/AppLabelTSWrapper.vue'
+import AppInputTextTSWrapper from '@/components/dashboard/manufacture/cells/components/AppInputTextTSWrapper.vue'
 
-import AppCallout from '/resources/js/src/components/ui/callouts/AppCallout.vue'
-import AppModalAsyncMultiLine from '/resources/js/src/components/ui/modals/AppModalAsyncMultiline.vue'
-import AppLabelMultiLine from '/resources/js/src/components/ui/labels/AppLabelMultiLine.vue'
-import AppLabel from '/resources/js/src/components/ui/labels/AppLabel.vue'
-// import {FABRIC_ROLL_STATUS} from "@/src/app/constants/fabrics.js";
+// __ Loader
+import { useLoading } from 'vue-loading-overlay'
+import { loaderHandler } from '@/app/helpers/helpers_render.ts'
+
+import AppModalAsyncMultilineTS from '@/components/ui/modals/AppModalAsyncMultilineTS.vue'
+import { checkCRUD } from '@/app/helpers/helpers_checks.ts'
+import AppLabelTS from '@/components/ui/labels/AppLabelTS.vue'
+import AppLabelMultiLineTS from '@/components/ui/labels/AppLabelMultiLineTS.vue'
 
 
 const fabricsStore = useFabricsStore()
 
-// attract: Получаем список всех стегальных машин
+const CAN_DELETE = false
+const CAN_EDIT   = true
+
+const isLoading = ref(true)
+
+// __ Переменные
+const fabricsMachines = ref<IFabricMachine[]>([])
+
+// __ Получаем список всех стегальных машин
 const getFabricsMachines = async () => {
-    const machines = await fabricsStore.getFabricsMachines()
+    const machines: IFabricMachine[] = await fabricsStore.getFabricsMachines()
     return machines.filter(machine => machine.id !== 0).sort((a, b) => a.id - b.id) // сортируем по id, без id == 0
 }
-const fabricsMachines = ref(await getFabricsMachines())
 
-console.log(fabricsMachines.value)
+// __ Тип для модального окна Сообщений
+const modalInfoType            = ref<IColorTypes>('danger')
+const modalInfoText            = ref<string | string[]>('')
+const modalInfoMode            = ref<'inform' | 'confirm'>('confirm')
+const modalInfoAlign           = ref<'left' | 'right' | 'center'>('center')
+const appModalAsyncMultilineTS = ref<InstanceType<typeof AppModalAsyncMultilineTS> | null>(null) // Получаем ссылку на модальное окно с асинхронной функцией
 
-// attract: Получаем ссылку на модальное для подтверждений окно с асинхронной функцией
-const appModalAsync = ref(null)
-const modalText = ref([])
-const modalType = ref('danger')
+// __ Объект отображения данных
+const DEFAULT_HEIGHT   = 'h-[30px]'
+const HEADER_TYPE      = 'primary'
+const DATA_TYPE        = 'primary'
+const DEFAULT_TYPE     = 'dark'
+const HEADER_TEXT_SIZE = 'mini'
+const DATA_TEXT_SIZE   = 'mini'
+const HEADER_ALIGN     = 'center'
+// const DATA_ALIGN           = 'left'
 
-
-// attract: Callout для вывода ошибок и предупреждений
-const calloutType = ref('danger')
-const calloutText = ref('')
-const calloutShow = ref(false)
-const calloutClose = (delay = 5000) => setTimeout(() => calloutShow.value = false, delay) // закрываем callout
-
-
-const getType = (isHeader) => isHeader ? 'primary' : 'dark'
-
-
-const render = reactive({
-    id: {
-        header: ['Код', 'CM'],
-        width: 'w-[60px]',
-        show: true,
-        title: 'ID стегальной машины',
-        type: (isHeader = false) => getType(isHeader),
-        data: (fabricMachine) => fabricMachine.id.toString(),
+const render: IRenderData = reactive({
+    id          : {
+        header        : ['Код', 'CM'],
+        width         : 'w-[60px]',
+        height        : DEFAULT_HEIGHT,
+        show          : true,
+        headerType    : () => HEADER_TYPE,
+        dataType      : () => DATA_TYPE,
+        type          : () => DEFAULT_TYPE,
+        headerTextSize: HEADER_TEXT_SIZE,
+        dataTextSize  : DATA_TEXT_SIZE,
+        headerAlign   : HEADER_ALIGN,
+        dataAlign     : 'center',
+        title         : 'ID стегальной машины',
+        placeholder   : '🔍id...',
+        data          : (fabricMachine) => fabricMachine.id.toString(),
     },
-    name: {
-        header: ['Название', 'CM'],
-        width: 'w-[120px]',
-        show: true,
-        title: 'Название стегальной машины',
-        type: (isHeader = false) => getType(isHeader),
-        data: (fabricMachine) => fabricMachine.name,
+    name        : {
+        header        : ['Название', 'CM'],
+        width         : 'w-[120px]',
+        height        : DEFAULT_HEIGHT,
+        show          : true,
+        headerType    : () => HEADER_TYPE,
+        dataType      : () => DATA_TYPE,
+        type          : () => DEFAULT_TYPE,
+        headerTextSize: HEADER_TEXT_SIZE,
+        dataTextSize  : DATA_TEXT_SIZE,
+        headerAlign   : HEADER_ALIGN,
+        dataAlign     : 'center',
+        title         : 'Название стегальной машины',
+        placeholder   : '🔍Название...',
+        data          : (fabricMachine) => fabricMachine.name,
     },
-    shortName: {
-        header: ['Сокращенное', 'название CM'],
-        width: 'w-[120px]',
-        show: true,
-        title: 'Сокращенное название стегальной машины',
-        type: (isHeader = false) => getType(isHeader),
-        data: (fabricMachine) => fabricMachine.short_name,
+    shortName   : {
+        header        : ['Сокращенное', 'название CM'],
+        width         : 'w-[120px]',
+        height        : DEFAULT_HEIGHT,
+        show          : true,
+        headerType    : () => HEADER_TYPE,
+        dataType      : () => DATA_TYPE,
+        type          : () => DEFAULT_TYPE,
+        headerTextSize: HEADER_TEXT_SIZE,
+        dataTextSize  : DATA_TEXT_SIZE,
+        headerAlign   : HEADER_ALIGN,
+        dataAlign     : 'center',
+        title         : 'Сокращенное название стегальной машины',
+        placeholder   : '🔍Сокр. назв...',
+        data          : (fabricMachine) => fabricMachine.short_name,
     },
-    active: {
-        header: ['Статус', 'CM'],
-        width: 'w-[130px]',
-        show: true,
-        title: 'Статус стегальной машины',
-        type: (isHeader = false, fabricMachine = null) => isHeader ? getType(isHeader) : fabricMachine?.active ? 'success' : 'danger',
-        data: (fabricMachine) => fabricMachine.active ? 'Активна' : 'Не активна',
+    active      : {
+        header        : ['Статус', 'CM'],
+        width         : 'w-[130px]',
+        height        : DEFAULT_HEIGHT,
+        show          : true,
+        headerType    : () => HEADER_TYPE,
+        dataType      : () => DATA_TYPE,
+        type          : (fabricMachine) => fabricMachine.active ? 'success' : 'danger',
+        headerTextSize: HEADER_TEXT_SIZE,
+        dataTextSize  : DATA_TEXT_SIZE,
+        headerAlign   : HEADER_ALIGN,
+        dataAlign     : 'center',
+        title         : 'Статус стегальной машины',
+        placeholder   : '🔍Сокр. назв...',
+        data          : (fabricMachine) => fabricMachine.active ? 'Активная' : 'Не активная',
+        // data          : (fabricMachine) => fabricMachine.active ? '✓' : '✗',
     },
     activeChange: {
-        header: ['Изменить', 'статус СМ'],
-        width: 'w-[130px]',
-        show: true,
-        title: 'Изменить статус стегальной машины',
-        type: (isHeader = false, fabricMachine = null) => isHeader ? getType(isHeader) : fabricMachine?.active ? 'danger' : 'success',
-        data: (fabricMachine) => fabricMachine.active ? 'Сделать неактивной' : 'Сделать активной',
+        header        : ['Изменить', 'статус СМ'],
+        width         : 'w-[130px]',
+        height        : DEFAULT_HEIGHT,
+        show          : true,
+        headerType    : () => HEADER_TYPE,
+        dataType      : () => DATA_TYPE,
+        type          : (fabricMachine) => !fabricMachine.active ? 'success' : 'danger',
+        headerTextSize: HEADER_TEXT_SIZE,
+        dataTextSize  : DATA_TEXT_SIZE,
+        headerAlign   : HEADER_ALIGN,
+        dataAlign     : 'center',
+        title         : 'Изменить статус стегальной машины',
+        placeholder   : '🔍Статус',
+        class         : 'cursor-pointer',
+        data          : (fabricMachine) => fabricMachine.active ? 'Сделать неактивной' : 'Сделать активной'
+        // data          : (fabricMachine) => fabricMachine.active ? '✓' : '✗',
     },
-    description: {
-        header: ['Описание', 'CM'],
-        width: 'w-[300px]',
-        show: true,
-        title: 'Описание стегальной машины',
-        type: (isHeader = false) => getType(isHeader),
-        data: (fabricMachine) => fabricMachine.description ? fabricMachine.description : '...',
+    description : {
+        header        : ['Описание', 'CM'],
+        width         : 'w-[300px]',
+        height        : DEFAULT_HEIGHT,
+        show          : true,
+        headerType    : () => HEADER_TYPE,
+        dataType      : () => DATA_TYPE,
+        type          : () => DEFAULT_TYPE,
+        headerTextSize: HEADER_TEXT_SIZE,
+        dataTextSize  : DATA_TEXT_SIZE,
+        headerAlign   : HEADER_ALIGN,
+        dataAlign     : 'center',
+        title         : 'Изменить статус стегальной машины',
+        placeholder   : '🔍Описание...',
+        data          : (fabricMachine) => fabricMachine.description ?? '',
+        // data          : (fabricMachine) => fabricMachine.active ? '✓' : '✗',
     },
 })
 
 
-// attract: Изменение статуса стегальной машины
-const toggleStatus = async (fabricMachine) => {
+// __ Фильтры
+const idFilter          = ref('')
+const nameFilter        = ref('')
+const shortNameFilter   = ref('')
+const descriptionFilter = ref('')
+// const activeFilter      = ref(1)
+
+
+// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+// !!! ---                 Ошибки                      !!!
+// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+// __ Показываем сообщение об ошибке
+async function showError(error: string | string[] | null = null) {
+    modalInfoType.value = 'danger'
+    modalInfoMode.value = 'inform'
+
+    let renderError = ['Упс! Что-то пошло не так!', 'Ошибка при обработке запроса!']
+    if (typeof error === 'string' && error.length > 0) {
+        renderError = [error]
+    } else if (Array.isArray(error) && error.length > 0) {
+        renderError = error
+    }
+
+    modalInfoText.value  = renderError
+    modalInfoAlign.value = 'center'
+    await appModalAsyncMultilineTS.value!.show()
+}
+
+
+// __ Изменение статуса стегальной машины
+const toggleStatus = async (fabricMachine: IFabricMachine) => {
+    modalInfoMode.value  = 'confirm'
+    modalInfoAlign.value = 'center'
 
     if (fabricMachine.active) {
-
-        modalText.value = [
+        modalInfoType.value = 'danger'
+        modalInfoText.value = [
             'Предупреждение!',
             'Все записи в незавершенных сменных заданиях',
             'связанные с этой стегальной машиной будут удалены!',
             'Сделать статус стегальной машины неактивным?'
         ]
-        modalType.value = 'danger'
 
     } else {
-
-        modalText.value = [
-            'Сделать машину активной?'
+        modalInfoType.value = 'primary'
+        modalInfoText.value = [
+            'Сделать статус машины активным?'
         ]
-        modalType.value = 'success'
     }
 
-    const answer = await appModalAsync.value.show() // показываем модалку и ждем ответ
-    if (answer) {
+    const result = await appModalAsyncMultilineTS.value!.show()
+
+    if (result) {
         fabricMachine.active = !fabricMachine.active
-        const res = await fabricsStore.setFabricsMachineStatusById(fabricMachine.id, fabricMachine.active)
-        console.log(res)
+        const res            = await fabricsStore.setFabricsMachineStatusById(fabricMachine.id, fabricMachine.active)
+        // console.log(res)
+
+        if (!checkCRUD(res)) {
+            await showError()
+        }
     }
-
-
-
-
 }
+
+
+// __ Удаление Стегальной Машины
+const deleteMachine = async (fabricMachine: IFabricMachine) => {
+    console.log('deleteMachine: ', fabricMachine)
+}
+
+
+// __ Обнуляем фильтры
+const resetFilters = () => {
+    idFilter.value          = ''
+    nameFilter.value        = ''
+    shortNameFilter.value   = ''
+    descriptionFilter.value = ''
+}
+
+// __ Реализация фильтров
+const fabricsMachinesRender = computed<IFabricMachine[]>(() => {
+    const idSearch          = idFilter.value.trim().toLowerCase()
+    const nameSearch        = nameFilter.value.trim().toLowerCase()
+    const shortNameSearch   = shortNameFilter.value.trim().toLowerCase()
+    const descriptionSearch = descriptionFilter.value.trim().toLowerCase()
+
+    return fabricsMachines.value.filter(machine => {
+        const matchId          = !idSearch || machine.id.toString().toLowerCase().includes(idSearch)
+        const matchName        = !nameSearch || machine.name.toLowerCase().includes(nameSearch)
+        const matchShortName   = !shortNameSearch || (machine.short_name ?? '').toLowerCase().includes(shortNameSearch)
+        const matchDescription = !descriptionSearch || (machine.description ?? '').toLowerCase().includes(descriptionSearch)
+
+        return matchId && matchName && matchShortName && matchDescription
+    })
+})
+
+onMounted(async () => {
+    isLoading.value      = true
+    const loadingService = useLoading()
+    await loaderHandler(
+        loadingService,
+        async () => {
+            fabricsMachines.value = await getFabricsMachines()
+            console.log('fabricsMachines: ', fabricsMachines.value)
+
+        },
+        undefined,
+        // false,
+    )
+
+    isLoading.value = false
+})
 
 
 </script>
