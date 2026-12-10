@@ -780,7 +780,7 @@ const filterByMachine = (event: ISelectDataItem, machineOrder: number /* 0 - Ð¾Ñ
         case 2:
             altMachineFilter_2.value = event.id
             break
-        case 2:
+        case 3:
             altMachineFilter_3.value = event.id
             break
     }
