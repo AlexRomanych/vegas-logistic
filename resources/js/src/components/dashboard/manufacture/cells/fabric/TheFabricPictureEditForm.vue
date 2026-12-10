@@ -105,7 +105,7 @@
                 </div>
 
                 <div class="mt-4">
-                    <div v-for="(machine, index) in machinesRenderList" :key="index">
+                    <div v-for="(machine, index) in machinesRenderList" :key="machine.machineId">
 
                         <div v-if="machine.visible" class="flex mt-2">
 
@@ -198,7 +198,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, reactive, watch, onMounted } from 'vue'
+import { ref, reactive, watch, onMounted, computed } from 'vue'
 
 import type {
     ICheckboxData,
@@ -266,11 +266,24 @@ const isLoading = ref(false)
 
 // __ Определяем переменные
 const machines = ref<IFabricMachine[]>([])
-const schemas = ref<IFabricSchema[]>([])
+const schemas  = ref<IFabricSchema[]>([])
 
 
 // __ Получаем СМ
-const getMachines = async () => (machines.value = await fabricStore.getFabricsMachines()) //.filter(machine => machine.id)
+const getMachines = async () => {
+    machines.value     = await fabricStore.getFabricsMachines()
+    const emptyMachine = machines.value.find(machine => machine.id === 0)
+    if (!emptyMachine) {
+        machines.value.unshift({
+            id         : 0,
+            active     : true,
+            name       : 'Нет данных',
+            short_name : 'Нет данных',
+            description: null,
+        })
+    }
+}
+
 
 // __ Получаем список схем рисунков ПС
 const getSchemas = async () => (schemas.value = await fabricStore.getFabricPictureSchemas())
@@ -280,47 +293,51 @@ const getSchemas = async () => (schemas.value = await fabricStore.getFabricPictu
 const editMode = route.meta.mode === FABRIC_PAGE_MODE.EDIT
 
 // __ Задаем пустой рисунок ПС для добавления
-const fabricPicture = reactive(JSON.parse(JSON.stringify(NEW_FABRIC_PICTURE)))
-fabricPicture.fabricMainMachineId = 1                   // По умолчанию: СМ, так как убираем нулевое значение
+const fabricPicture                     = reactive(JSON.parse(JSON.stringify(NEW_FABRIC_PICTURE)))
+fabricPicture.fabricMainMachineId       = 1                   // По умолчанию: СМ, так как убираем нулевое значение
 fabricPicture.fabricMainMachineSchemaId = 1             // По умолчанию: Схема, так как убираем нулевое значение
 
 // __ Получаем ПС
 if (editMode) {
     const fabricPictureServer = reactive(await fabricStore.getFabricPictureById(route.params.id))
 
-    fabricPicture.id = fabricPictureServer.id
-    fabricPicture.active = fabricPictureServer.active
-    fabricPicture.name = fabricPictureServer.name
-    fabricPicture.stitch_length = fabricPictureServer.stitch_length
-    fabricPicture.stitch_speed = fabricPictureServer.stitch_speed
-    fabricPicture.moment_speed = fabricPictureServer.moment_speed
-    fabricPicture.shuttle_amount = fabricPictureServer.shuttle_amount
-    fabricPicture.productivity = fabricPictureServer.productivity
-    fabricPicture.description = fabricPictureServer.description
-    fabricPicture.fabricMainMachineId = fabricPictureServer.machines.fabricMainMachine.machine.id === 0 ? 1 : fabricPictureServer.machines.fabricMainMachine.machine.id
-    fabricPicture.fabricMainMachineSchemaId = fabricPictureServer.machines.fabricMainMachine.schema.id === 0 ? 1 : fabricPictureServer.machines.fabricMainMachine.schema.id
-    fabricPicture.fabricAltMachineId_1 = fabricPictureServer.machines.fabricAltMachine_1.machine.id
+    fabricPicture.id                        = fabricPictureServer.id
+    fabricPicture.active                    = fabricPictureServer.active
+    fabricPicture.name                      = fabricPictureServer.name
+    fabricPicture.stitch_length             = fabricPictureServer.stitch_length
+    fabricPicture.stitch_speed              = fabricPictureServer.stitch_speed
+    fabricPicture.moment_speed              = fabricPictureServer.moment_speed
+    fabricPicture.shuttle_amount            = fabricPictureServer.shuttle_amount
+    fabricPicture.productivity              = fabricPictureServer.productivity
+    fabricPicture.description               = fabricPictureServer.description
+    fabricPicture.fabricMainMachineId       = fabricPictureServer.machines.fabricMainMachine.machine.id
+    fabricPicture.fabricMainMachineSchemaId = fabricPictureServer.machines.fabricMainMachine.schema.id
+    // fabricPicture.fabricMainMachineId        = fabricPictureServer.machines.fabricMainMachine.machine.id === 0 ? 1 : fabricPictureServer.machines.fabricMainMachine.machine.id
+    // fabricPicture.fabricMainMachineSchemaId  = fabricPictureServer.machines.fabricMainMachine.schema.id === 0 ? 1 : fabricPictureServer.machines.fabricMainMachine.schema.id
+    fabricPicture.fabricAltMachineId_1       = fabricPictureServer.machines.fabricAltMachine_1.machine.id
     fabricPicture.fabricAltMachineSchemaId_1 = fabricPictureServer.machines.fabricAltMachine_1.schema.id
-    fabricPicture.fabricAltMachineId_2 = fabricPictureServer.machines.fabricAltMachine_2.machine.id
+    fabricPicture.fabricAltMachineId_2       = fabricPictureServer.machines.fabricAltMachine_2.machine.id
     fabricPicture.fabricAltMachineSchemaId_2 = fabricPictureServer.machines.fabricAltMachine_2.schema.id
-    fabricPicture.fabricAltMachineId_3 = fabricPictureServer.machines.fabricAltMachine_3.machine.id
+    fabricPicture.fabricAltMachineId_3       = fabricPictureServer.machines.fabricAltMachine_3.machine.id
     fabricPicture.fabricAltMachineSchemaId_3 = fabricPictureServer.machines.fabricAltMachine_3.schema.id
+
+    console.log('fabricPicture!!!!!: ', fabricPicture)
 }
 
 // console.log('fabricPicture: ', fabricPicture)
 
 // __ Формируем массив для реактивности
-const name = ref(fabricPicture.name)
-const stitchLength = ref(fabricPicture.stitch_length)
-const stitchSpeed = ref(fabricPicture.stitch_speed)
-const momentSpeed = ref(fabricPicture.moment_speed)
+const name          = ref(fabricPicture.name)
+const stitchLength  = ref(fabricPicture.stitch_length)
+const stitchSpeed   = ref(fabricPicture.stitch_speed)
+const momentSpeed   = ref(fabricPicture.moment_speed)
 const shuttleAmount = ref(fabricPicture.shuttle_amount)
-const productivity = ref(fabricPicture.productivity)
-const description = ref(fabricPicture.description)
+const productivity  = ref(fabricPicture.productivity)
+const description   = ref(fabricPicture.description)
 
 // __ Определяем константы правил валидации
 const REQUIRED_MESSAGE = 'Поле обязательно'
-const MIN_NAME_LENGTH = 2
+const MIN_NAME_LENGTH  = 2
 // const INTEGER_MESSAGE = 'Целое число'
 // const MIN_CODE_1C_LENGTH = 9
 // const MIN_TEXTILE_AVERAGE_LENGTH = 10
@@ -348,19 +365,19 @@ const verify = {
 
 // __ Определяем правила валидации
 const rules = {
-    name: {
-        required: helpers.withMessage(REQUIRED_MESSAGE, required),
+    name         : {
+        required : helpers.withMessage(REQUIRED_MESSAGE, required),
         minLength: helpers.withMessage(`Минимальная длина рисунка ПС - ${MIN_NAME_LENGTH} символа(ов)`, minLength(MIN_NAME_LENGTH)),
     },
-    stitchLength: {},
-    stitchSpeed: {},
-    momentSpeed: {},
+    stitchLength : {},
+    stitchSpeed  : {},
+    momentSpeed  : {},
     shuttleAmount: {},
-    productivity: {
+    productivity : {
         required: helpers.withMessage(REQUIRED_MESSAGE, required),
         minValue: helpers.withMessage(`Минимальная значение производительности - ${MIN_PRODUCTIVITY} м.п./час`, minValue(MIN_PRODUCTIVITY)),
     },
-    description: {},
+    description  : {},
     // averageLength: {
     //     required: helpers.withMessage(REQUIRED_MESSAGE, required),
     //     minValue: helpers.withMessage(`Мин. значение - ${MIN_TEXTILE_AVERAGE_LENGTH} м.п.`, minValue(MIN_TEXTILE_AVERAGE_LENGTH)),
@@ -406,41 +423,91 @@ const v$ = useVuelidate(rules, verify)
 const checkboxDataStatus: ICheckboxData = {
     name: 'status',
     data: [
-        {id: 1, name: 'Активный', checked: fabricPicture.active},
-        {id: 2, name: 'Архив', checked: !fabricPicture.active},
+        { id: 1, name: 'Активный', checked: fabricPicture.active },
+        { id: 2, name: 'Архив', checked: !fabricPicture.active },
     ]
 }
 
 
 // __ Переменные состояния СМ
-const mainMachine: IMachineState = reactive({
-    machineId: fabricPicture.fabricMainMachineId,
-    schemaId: fabricPicture.fabricMainMachineSchemaId,
-    visible: true,
+const mainMachine: IMachineState  = reactive({
+    machineId   : fabricPicture.fabricMainMachineId,
+    schemaId    : fabricPicture.fabricMainMachineSchemaId,
+    visible     : true,
     machineLabel: 'Основная СМ',
-    schemaLabel: 'Схема игл основной СМ',
-    type: 'success',
+    schemaLabel : 'Схема игл основной СМ',
+    type        : 'success',
 })
 const altMachine_1: IMachineState = reactive({
-    machineId: fabricPicture.fabricAltMachineId_1,
-    schemaId: fabricPicture.fabricAltMachineSchemaId_1,
-    visible: true,
+    machineId   : fabricPicture.fabricAltMachineId_1,
+    schemaId    : fabricPicture.fabricAltMachineSchemaId_1,
+    visible     : true,
     machineLabel: 'Альтернативная СМ 1',
-    schemaLabel: 'Схема игл альтернативной СМ 1',
-    type: 'indigo',
+    schemaLabel : 'Схема игл альтернативной СМ 1',
+    type        : 'indigo',
 })
 const altMachine_2: IMachineState = reactive({
-    machineId: fabricPicture.fabricAltMachineId_2,
-    schemaId: fabricPicture.fabricAltMachineSchemaId_2,
-    visible: true,
+    machineId   : fabricPicture.fabricAltMachineId_2,
+    schemaId    : fabricPicture.fabricAltMachineSchemaId_2,
+    visible     : true,
     machineLabel: 'Альтернативная СМ 2',
-    schemaLabel: 'Схема игл альтернативной СМ 2',
-    type: 'warning',
+    schemaLabel : 'Схема игл альтернативной СМ 2',
+    type        : 'warning',
+})
+const altMachine_3: IMachineState = reactive({
+    machineId   : fabricPicture.fabricAltMachineId_3,
+    schemaId    : fabricPicture.fabricAltMachineSchemaId_3,
+    visible     : true,
+    machineLabel: 'Альтернативная СМ 3',
+    schemaLabel : 'Схема игл альтернативной СМ 3',
+    type        : 'stone',
 })
 
-
 // __ Формируем список СМ для рендера
-const machinesRenderList = ref([mainMachine, altMachine_1, altMachine_2])
+const machinesList = ref<IMachineState[]>([mainMachine, altMachine_1, altMachine_2, altMachine_3])
+
+const machinesRenderList = computed<IMachineState[]>(() => {
+    console.log('computed')
+
+    const [mainMachine, altMachine_1, altMachine_2, altMachine_3] = machinesList.value
+
+    let machinesArray = [mainMachine]
+
+    if (mainMachine) {
+        if (mainMachine.machineId === 0 || mainMachine.schemaId === 0) {
+            return machinesArray
+        }
+    }
+
+    if (altMachine_1) {
+        if (mainMachine.machineId !== 0 && mainMachine.schemaId !== 0) {
+            machinesArray = [...machinesArray, altMachine_1]
+        }
+        if (altMachine_1.machineId === 0 || altMachine_1.schemaId === 0) {
+            return machinesArray
+        }
+    }
+
+    if (altMachine_2) {
+        if (altMachine_1.machineId !== 0 && altMachine_1.schemaId !== 0) {
+            machinesArray = [...machinesArray, altMachine_2]
+        }
+        if (altMachine_2.machineId === 0 || altMachine_2.schemaId === 0) {
+            return machinesArray
+        }
+    }
+
+    if (altMachine_3) {
+        if (altMachine_2.machineId !== 0 && altMachine_2.schemaId !== 0) {
+            machinesArray = [...machinesArray, altMachine_3]
+        }
+        if (altMachine_3.machineId === 0 || altMachine_3.schemaId === 0) {
+            return machinesArray
+        }
+    }
+
+    return machinesArray
+})
 
 
 // __ Формируем селекты для СМ
@@ -459,12 +526,15 @@ const getMachineSelect = (inMachine: IMachineState, order = 0 /* 0 - основ�
     } else if (order === 2) {
         // Убираем дубликат основной СМ и альтернативной СМ 1 для альтернативной СМ 2
         data = data.filter(machine => machine.id !== mainMachine.machineId && machine.id !== altMachine_1.machineId)
+    } else if (order === 3) {
+        // Убираем дубликат основной СМ и альтернативной СМ 1 и альтернативной СМ 2 для альтернативной СМ 3
+        data = data.filter(machine => machine.id !== mainMachine.machineId && machine.id !== altMachine_1.machineId && machine.id !== altMachine_2.machineId)
     }
 
     const selectData: ISelectDataItem[] = data.map(machine => {
         return {
-            id: machine.id,
-            name: machine.short_name,
+            id      : machine.id,
+            name    : machine.short_name,
             selected: machine.id === inMachine.machineId,
             disabled: false
         }
@@ -483,8 +553,8 @@ const getMachineSchemaSelect = (machine: IMachineState, order = 0 /* 0 - осн�
         .sort((a, b) => a.id - b.id)
         .map(schema => {
             return {
-                id: schema.id,
-                name: schema.schema_name,
+                id      : schema.id,
+                name    : schema.schema_name,
                 selected: schema.id === machine.schemaId,
                 disabled: false
             }
@@ -500,56 +570,46 @@ const getMachineSchemaSelect = (machine: IMachineState, order = 0 /* 0 - осн�
 
 
 // __ Показываем/скрываем СМ
-const handleMachineVisibility = (changeMainMachineFlag = false /*Флаг того, что был изменен выбор основной СМ*/) => {
+const handleMachineVisibility = () => {
+    const [mainMachineLocal, altMachineLocal_1, altMachineLocal_2, altMachineLocal_3] = machinesList.value
 
-    // console.log('changeMainMachineFlag: ', changeMainMachineFlag)
-    // console.log('machinesRenderList: ', machinesRenderList.value)
-
-    // Обрабатываем изменение основной СМ, сбрасываем все остальные
-    if (changeMainMachineFlag) {
-        machinesRenderList.value[1].machineId = 0
-        machinesRenderList.value[2].machineId = 0
-        // machinesRenderList.value[1].schemaId = 0
-        // machinesRenderList.value[2].schemaId = 0
-    }
-
-    // Если выбор СМ - "Нет данных", сбрасываем схему игл
-    if (machinesRenderList.value[1].machineId === 0) machinesRenderList.value[1].schemaId = 0
-    if (machinesRenderList.value[2].machineId === 0) machinesRenderList.value[2].schemaId = 0
-
-
-    // Если что-то не так с основной СМ, то скрываем все остальные
-    if (machinesRenderList.value[0].machineId === 0 || machinesRenderList.value[0].schemaId === 0) {
-        machinesRenderList.value[1].visible = false
-        machinesRenderList.value[2].visible = false
+    if (mainMachineLocal.machineId === 0 || mainMachineLocal.schemaId === 0) {
+        altMachineLocal_1.machineId = 0
+        altMachineLocal_2.machineId = 0
+        altMachineLocal_3.machineId = 0
+        altMachineLocal_1.schemaId  = 0
+        altMachineLocal_2.schemaId  = 0
+        altMachineLocal_3.schemaId  = 0
         return
     }
 
-    if (machinesRenderList.value[1].machineId === 0 || machinesRenderList.value[1].schemaId === 0) {
-        machinesRenderList.value[2].visible = false
+    if (altMachineLocal_1.machineId === 0 || altMachineLocal_1.schemaId === 0) {
+        altMachineLocal_2.machineId = 0
+        altMachineLocal_3.machineId = 0
+        altMachineLocal_2.schemaId  = 0
+        altMachineLocal_3.schemaId  = 0
         return
     }
 
-    machinesRenderList.value[0].visible = true
-    machinesRenderList.value[1].visible = true
-    machinesRenderList.value[2].visible = true
+    if (altMachineLocal_2.machineId === 0 || altMachineLocal_2.schemaId === 0) {
+        altMachineLocal_3.machineId = 0
+        altMachineLocal_3.schemaId  = 0
+        return
+    }
 }
 
 
 // __ Меняем СМ
 const handleMachine = (event: ISelectDataItem, machineOrder: number /* 0 - основная СМ, 1 - альт СМ 1, 2 - альт СМ 2 */) => {
-    console.log(event)
-    let changeMainMachineFlag = false   // Флаг того, что был изменен выбор основной СМ
-    if (machineOrder === 0) changeMainMachineFlag = machinesRenderList.value[machineOrder].machineId !== event.id
-    machinesRenderList.value[machineOrder].machineId = event.id
-    handleMachineVisibility(changeMainMachineFlag)
+    // console.log('event: ', event)
+    machinesList.value[machineOrder].machineId = event.id
+    handleMachineVisibility()
 }
-
 
 // __ Меняем схему игл
 const handleMachineSchema = (event: ISelectDataItem, machineOrder: number /* 0 - основная СМ, 1 - альт СМ 1, 2 - альт СМ 2 */) => {
-    machinesRenderList.value[machineOrder].schemaId = event.id
-    // console.log(event)
+    machinesList.value[machineOrder].schemaId = event.id
+    handleMachineVisibility()
 }
 
 
@@ -563,7 +623,7 @@ const checkedHandlerStatus = (obj: { id: number }) => {
 // __ Обработка ввода имени рисунка ПС
 const inputNameHandler = (event: InputEvent) => {
     const target = event.target as HTMLInputElement     // Утверждаем, что event.target является HTMLInputElement
-    name.value = target.value.toUpperCase()             // Теперь TypeScript знает, что target имеет свойство 'value'
+    name.value   = target.value.toUpperCase()             // Теперь TypeScript знает, что target имеет свойство 'value'
     // console.log(name.value)
 }
 
@@ -576,13 +636,13 @@ const showShuttleAmountField = ref(handleShuttleAmount())
 
 // __ Асинхронная модальное окно
 const appModalAsync = ref<any>(null)         // Получаем ссылку на модальное окно
-const modalText = ref<string[]>([])
-const modalType = ref('danger')
+const modalText     = ref<string[]>([])
+const modalType     = ref('danger')
 
 // __ Callout для вывода ошибок и предупреждений
-const calloutType = ref('danger')
-const calloutText = ref('')
-const calloutShow = ref(false)
+const calloutType  = ref('danger')
+const calloutText  = ref('')
+const calloutShow  = ref(false)
 const calloutClose = (delay = 5000) => setTimeout(() => calloutShow.value = false, delay) // закрываем callout
 
 
@@ -599,14 +659,16 @@ const formSubmit = async () => {
     if ((altMachine_1.machineId !== 0 && altMachine_1.schemaId === 0) ||
         (altMachine_2.machineId !== 0 && altMachine_2.schemaId === 0)) {
         modalText.value = ['Заполните схему игл для всех СМ.']
-        /*const result =*/ await appModalAsync.value.show()  // показываем модалку и ждем ответ
+        /*const result =*/
+        await appModalAsync.value.show()  // показываем модалку и ждем ответ
         return
     }
 
     // __ Проверяем, заполнены ли челноки на Корейце
     if (showShuttleAmountField.value && !shuttleAmount.value) {
         modalText.value = ['В списке стегальных машин присутствует "Кореец".', 'Укажите количество челноков для Корейца.']
-        /*const result =*/ await appModalAsync.value.show()  // показываем модалку и ждем ответ
+        /*const result =*/
+        await appModalAsync.value.show()  // показываем модалку и ждем ответ
         return
     }
 
@@ -614,22 +676,29 @@ const formSubmit = async () => {
     // fabricPicture.id = id.value
     // fabricPicture.active = active.value
 
-    fabricPicture.name = name.value
-    fabricPicture.stitch_length = stitchLength.value
-    fabricPicture.stitch_speed = stitchSpeed.value
-    fabricPicture.moment_speed = momentSpeed.value
+    fabricPicture.name           = name.value
+    fabricPicture.stitch_length  = stitchLength.value
+    fabricPicture.stitch_speed   = stitchSpeed.value
+    fabricPicture.moment_speed   = momentSpeed.value
     fabricPicture.shuttle_amount = showShuttleAmountField.value ? shuttleAmount.value : 0
-    fabricPicture.productivity = productivity.value
-    fabricPicture.description = description.value
+    fabricPicture.productivity   = productivity.value
+    fabricPicture.description    = description.value
 
-    fabricPicture.fabricMainMachineId = mainMachine.machineId
-    fabricPicture.fabricAltMachineId_1 = altMachine_1.machineId
-    fabricPicture.fabricAltMachineId_2 = altMachine_2.machineId
-    fabricPicture.fabricAltMachineId_3 = 0
+    if (mainMachine.machineId === 0 || mainMachine.schemaId === 0) {
+        return
+    }
+
+    fabricPicture.fabricMainMachineId       = mainMachine.machineId
     fabricPicture.fabricMainMachineSchemaId = mainMachine.schemaId
-    fabricPicture.fabricAltMachineSchemaId_1 = altMachine_1.schemaId
-    fabricPicture.fabricAltMachineSchemaId_2 = altMachine_2.schemaId
-    fabricPicture.fabricAltMachineSchemaId_3 = 0
+
+    fabricPicture.fabricAltMachineId_1       = altMachine_1.machineId
+    fabricPicture.fabricAltMachineSchemaId_1 = altMachine_1.machineId !== 0 ? altMachine_1.schemaId : 0
+
+    fabricPicture.fabricAltMachineId_2       = altMachine_2.machineId
+    fabricPicture.fabricAltMachineSchemaId_2 = altMachine_2.machineId !== 0 ? altMachine_2.schemaId : 0
+
+    fabricPicture.fabricAltMachineId_3       = altMachine_3.machineId
+    fabricPicture.fabricAltMachineSchemaId_3 = altMachine_3.machineId !== 0 ? altMachine_3.schemaId : 0
 
     console.log('fabricPicture: ', fabricPicture)
 
@@ -665,6 +734,7 @@ watch(
         () => mainMachine,
         () => altMachine_1,
         () => altMachine_2,
+        () => altMachine_3,
     ], ([
             // newMainMachine,
             // newAltMachine_1,
@@ -674,7 +744,7 @@ watch(
         handleMachineVisibility()
         showShuttleAmountField.value = handleShuttleAmount()
 
-    }, {deep: true, immediate: true})
+    }, { deep: true, immediate: true })
 
 
 onMounted(async () => {
