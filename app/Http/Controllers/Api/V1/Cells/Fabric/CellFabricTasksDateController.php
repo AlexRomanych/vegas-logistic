@@ -243,7 +243,10 @@ class CellFabricTasksDateController extends Controller
                     // если "Готов к стежке" -> "Создано" (False) - запускаем удаление всех рулонов по каждому ПС
                     $mode = $tasksDayData['common']['status'] === FABRIC_TASK_PENDING_CODE;
 
-                    for ($i = FABRIC_MACHINE_AMERICAN_ID; $i <= FABRIC_MACHINE_KOREAN_ID; $i++) {
+                    $fabricMachines = FabricService::getFabricMachineNames();
+
+                    for ($i = 1; $i <= count($fabricMachines); $i++) {
+                    //for ($i = FABRIC_MACHINE_AMERICAN_ID; $i <= FABRIC_MACHINE_KOREAN_ID; $i++) {
 
                         // Получаем название машины
                         $machineStr = FabricService::getFabricMachineNameById($i);

@@ -481,7 +481,11 @@ const getProductivityAmount = () => {
     // const tempProductivityAmount = (productivity.value ? lengthAmount.value / productivity.value : 0) as number
     // console.log(fabricsStore.globalTaskProductivity[props.machine.TITLE as FabricMachineTitles])
 
-    fabricsStore.globalTaskProductivity[props.machine.TITLE as FabricMachineTitles][props.index].time = tempProductivityAmount
+    // console.log(fabricsStore.globalTaskProductivity)
+    // console.log(props.machine.TITLE)
+    // console.log(fabricsStore.globalTaskProductivity[props.machine.TITLE])
+    // console.log(fabricsStore.globalTaskProductivity[props.machine.TITLE][props.index].time)
+    fabricsStore.globalTaskProductivity[props.machine.TITLE][props.index].time = tempProductivityAmount
     productivityAmount.value = tempProductivityAmount
     // return tempProductivityAmount
 }

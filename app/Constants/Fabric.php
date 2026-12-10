@@ -29,6 +29,7 @@ const FABRIC_TASK_DONE_CODE = 4;
 //hr---------------------------------------------------------------------
 
 // ___ Константы стегальных машин
+const FABRIC_PREFIX = 'machine';
 const FABRIC_MACHINE_UNKNOWN_ID = 0;
 const FABRIC_MACHINE_UNKNOWN_TITLE = 'unknown';
 const FABRIC_MACHINE_AMERICAN_ID = 1;

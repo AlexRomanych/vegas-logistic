@@ -177,7 +177,7 @@ final class FabricService
      */
     public static function getFabricMachineNameById(int $machineId): string
     {
-        return 'machine-' . $machineId;
+        return FABRIC_PREFIX . '-' . $machineId;
 
         //return match ($machineId) {
         //    FABRIC_MACHINE_UNKNOWN_ID => FABRIC_MACHINE_UNKNOWN_TITLE,
@@ -199,7 +199,7 @@ final class FabricService
             ->where('id', '!=', 0) // если id = 0 — служебная запись
             ->orderBy('id')
             ->pluck('id')
-            ->map(fn ($id) => 'machine-' . $id)
+            ->map(fn ($id) => FABRIC_PREFIX . '-' . $id)
             ->all();
     }
 
@@ -211,14 +211,29 @@ final class FabricService
      */
     public static function getFabricMachineIdByName(string $machineName): int
     {
-        return match (strtolower($machineName)) {
-            FABRIC_MACHINE_UNKNOWN_TITLE => FABRIC_MACHINE_UNKNOWN_ID,
-            FABRIC_MACHINE_AMERICAN_TITLE => FABRIC_MACHINE_AMERICAN_ID,
-            FABRIC_MACHINE_GERMAN_TITLE => FABRIC_MACHINE_GERMAN_ID,
-            FABRIC_MACHINE_CHINA_TITLE => FABRIC_MACHINE_CHINA_ID,
-            FABRIC_MACHINE_KOREAN_TITLE => FABRIC_MACHINE_KOREAN_ID,
-            default => 0
-        };
+
+        $prefix = FABRIC_PREFIX . '-';
+
+        if (!str_starts_with($machineName, $prefix)) {
+            return 0;
+        }
+
+        $suffix = substr($machineName, strlen($prefix));
+
+        if ($suffix === '' || !ctype_digit($suffix)) {
+            return 0;
+        }
+
+        return (int) $suffix;
+
+        //return match (strtolower($machineName)) {
+        //    FABRIC_MACHINE_UNKNOWN_TITLE => FABRIC_MACHINE_UNKNOWN_ID,
+        //    FABRIC_MACHINE_AMERICAN_TITLE => FABRIC_MACHINE_AMERICAN_ID,
+        //    FABRIC_MACHINE_GERMAN_TITLE => FABRIC_MACHINE_GERMAN_ID,
+        //    FABRIC_MACHINE_CHINA_TITLE => FABRIC_MACHINE_CHINA_ID,
+        //    FABRIC_MACHINE_KOREAN_TITLE => FABRIC_MACHINE_KOREAN_ID,
+        //    default => 0
+        //};
     }
 
     /**

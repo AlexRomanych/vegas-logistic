@@ -693,6 +693,7 @@ const changeTaskStatus = async (task: ITaskItem, btnRow = 1) => {
 
         const result = await appModalAsyncTS.value.show()             // показываем модалку и ждем ответ
         if (result) {
+            console.log('_____reached____')
             task.common.status = FABRIC_TASK_STATUS.PENDING.CODE
             const res          = await fabricsStore.changeFabricTaskDateStatus(task)
             console.log(res)
