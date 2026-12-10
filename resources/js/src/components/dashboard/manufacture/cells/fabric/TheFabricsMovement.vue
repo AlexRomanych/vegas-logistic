@@ -548,7 +548,7 @@
 <script setup>
 import { reactive, ref, watch } from 'vue'
 
-import { useFabricsStore } from '@/stores/FabricsStore.js'
+import { useFabricsStore } from '@/stores/FabricsStore'
 
 import { FABRIC_ROLL_STATUS } from '@/app/constants/fabrics.js'
 

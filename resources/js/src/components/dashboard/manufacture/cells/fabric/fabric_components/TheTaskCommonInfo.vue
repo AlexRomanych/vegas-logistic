@@ -1,11 +1,11 @@
 <template>
     <div class="bg-slate-200 border-2 rounded-lg border-slate-400 p-2 w-fit">
 
-        <!-- attract: Кем и когда создано задание -->
+        <!-- __ Кем и когда создано задание -->
         <div class="mb-2">
 
 
-            <!--  attract: descr: Группа: Сменное задание-->
+            <!--  __ descr: Группа: Сменное задание-->
             <div>
                 <AppLabel
                     text="Сменное задание:"
@@ -15,7 +15,7 @@
 
             <div class="flex">
 
-                <!-- attract: Статус -->
+                <!-- __ Статус -->
                 <div class="flex items-start ml-3">
                     <AppLabel
                         text="Статус:"
@@ -30,7 +30,7 @@
                     />
                 </div>
 
-                <!-- attract: Ответственный -->
+                <!-- __ Ответственный -->
                 <div class="flex items-start ml-3">
                     <AppLabel
                         text="Специалист:"
@@ -49,7 +49,7 @@
 
             <div class="flex">
 
-                <!-- attract: Дата создания -->
+                <!-- __ Дата создания -->
                 <div class="flex items-start ml-3">
                     <AppLabel
                         text="Дата создания СЗ:"
@@ -65,7 +65,7 @@
                     />
                 </div>
 
-                <!-- attract: Время создания -->
+                <!-- __ Время создания -->
                 <div class="flex items-start ml-3">
                     <AppLabel
                         text="Время создания СЗ:"
@@ -83,7 +83,7 @@
 
             </div>
 
-            <!-- attract: Общий комментарий ко дню -->
+            <!-- __ Общий комментарий ко дню -->
             <div
                 v-if="task.common.status === FABRIC_TASK_STATUS.PENDING.CODE || task.common.status === FABRIC_TASK_STATUS.RUNNING.CODE || task.common.status === FABRIC_TASK_STATUS.DONE.CODE">
 
@@ -107,7 +107,7 @@
 
             <div v-else class="flex items-end">
 
-                <!--attract: Общий комментарий к дню сменных заданий -->
+                <!--__ Общий комментарий к дню сменных заданий -->
                 <AppInputTextArea
                     id="comment"
                     v-model.trim="taskCommonDescription"
@@ -137,12 +137,12 @@
             </div>
 
 
-            <!-- attract: Если статус СЗ - выполнено или в процессе выполнения, то показываем Дату и Время старта СЗ -->
+            <!-- __ Если статус СЗ - выполнено или в процессе выполнения, то показываем Дату и Время старта СЗ -->
             <div
                 v-if="task.common.status === FABRIC_TASK_STATUS.RUNNING.CODE || task.common.status === FABRIC_TASK_STATUS.DONE.CODE"
                 class="flex">
 
-                <!-- attract: Дата начала выполнения -->
+                <!-- __ Дата начала выполнения -->
                 <div class="flex items-start ml-3">
                     <AppLabel
                         text="Дата старта СЗ:"
@@ -158,7 +158,7 @@
                     />
                 </div>
 
-                <!-- attract: Время начала выполнения -->
+                <!-- __ Время начала выполнения -->
                 <div class="flex items-start ml-3">
                     <AppLabel
                         text="Время старта СЗ:"
@@ -176,12 +176,12 @@
 
             </div>
 
-            <!-- attract: Если статус СЗ - выполнено, то показываем Дату и Время окончания СЗ -->
+            <!-- __ Если статус СЗ - выполнено, то показываем Дату и Время окончания СЗ -->
             <div
                 v-if="task.common.status === FABRIC_TASK_STATUS.DONE.CODE"
                 class="flex">
 
-                <!-- attract: Дата окончания выполнения -->
+                <!-- __ Дата окончания выполнения -->
                 <div class="flex items-start ml-3">
                     <AppLabel
                         text="Дата окончания СЗ:"
@@ -197,7 +197,7 @@
                     />
                 </div>
 
-                <!-- attract: Время окончания выполнения -->
+                <!-- __ Время окончания выполнения -->
                 <div class="flex items-start ml-3">
                     <AppLabel
                         text="Время окончания СЗ:"
@@ -215,12 +215,12 @@
 
             </div>
 
-            <!-- attract: Если статус СЗ - выполнено или в процессе выполнения, то показываем длительность СЗ -->
+            <!-- __ Если статус СЗ - выполнено или в процессе выполнения, то показываем длительность СЗ -->
             <div
                 v-if="task.common.status === FABRIC_TASK_STATUS.RUNNING.CODE || task.common.status === FABRIC_TASK_STATUS.DONE.CODE"
                 class="flex">
 
-                <!-- attract: Длительность выполнения СЗ-->
+                <!-- __ Длительность выполнения СЗ-->
                 <div class="flex items-start ml-3">
                     <AppLabel
                         text="Длительность СЗ:"
@@ -243,7 +243,7 @@
 
         <TheDividerLine/>
 
-        <!-- attract: Бригада -->
+        <!-- __ Бригада -->
         <div class="mb-4">
 
             <div class="flex items-start">
@@ -260,7 +260,7 @@
                     width="w-[50px]"
                 />
 
-                <!-- attract: Кнопка персонала (неактивно для завершенного СЗ) -->
+                <!-- __ Кнопка персонала (неактивно для завершенного СЗ) -->
                 <div v-if="task.common.status !== FABRIC_TASK_STATUS.DONE.CODE" class="ml-3">
 
                     <AppLabel
@@ -290,11 +290,11 @@
 
         </div>
 
-        <!-- attract: Разделительная линия -->
+        <!-- __ Разделительная линия -->
         <TheDividerLine/>
 
-        <!-- attract: Трудозатраты -->
-        <!-- attract: Показываем, если есть -->
+        <!-- __ Трудозатраты -->
+        <!-- __ Показываем, если есть -->
         <div v-if="totalProductivityRolls" class="mb-2">
             <div>
                 <AppLabel
@@ -303,70 +303,89 @@
                 />
             </div>
 
-            <!-- __ Трудозатраты на американце -->
-            <div v-if="americanProductivityRolls" class="flex items-start ml-3">
-                <AppLabel
-                    text="Американец:"
-                    text-size="mini"
-                    width="w-[150px]"
-                />
-                <AppLabel
-                    :text="'🕒 ' + formatTimeWithLeadingZeros(americanProductivityRolls, 'hour')"
-                    :type="getStyleTypeByProductivity(americanProductivityRolls)"
-                    text-size="mini"
-                    width="w-[200px]"
-                />
-            </div>
+            <!-- __ Трудозатраты на Стегальную машину -->
+            <template v-for="machine of fabricsMachines" :key="machine.id">
+                <div v-if="getProductivityByMachine(machine.machine)" class="flex items-start ml-3">
+                    <AppLabel
+                        :text="machine.short_name"
+                        text-size="mini"
+                        width="w-[150px]"
+                    />
+                    <AppLabel
+                        :text="'🕒 ' + formatTimeWithLeadingZeros(getProductivityByMachine(machine.machine), 'hour')"
+                        :type="getStyleTypeByProductivity(getProductivityByMachine(machine.machine))"
+                        text-size="mini"
+                        width="w-[200px]"
+                    />
+                </div>
 
-            <!-- __ Трудозатраты на немце -->
-            <div v-if="germanProductivityRolls" class="flex items-start ml-3">
-                <AppLabel
-                    text="Немец:"
-                    text-size="mini"
-                    width="w-[150px]"
-                />
-                <AppLabel
-                    :text="'🕒 ' + formatTimeWithLeadingZeros(germanProductivityRolls, 'hour')"
-                    :type="getStyleTypeByProductivity(germanProductivityRolls)"
-                    text-size="mini"
-                    width="w-[200px]"
-                />
-            </div>
+            </template>
 
-            <!-- __ Трудозатраты на китайце -->
-            <div v-if="chinaProductivityRolls" class="flex items-start ml-3">
-                <AppLabel
-                    text="Китаец:"
-                    text-size="mini"
-                    width="w-[150px]"
-                />
-                <AppLabel
-                    :text="'🕒 ' + formatTimeWithLeadingZeros(chinaProductivityRolls, 'hour')"
-                    :type="getStyleTypeByProductivity(chinaProductivityRolls)"
-                    text-size="mini"
-                    width="w-[200px]"
-                />
-            </div>
 
-            <!-- __ Трудозатраты на корейце -->
-            <div v-if="koreanProductivityRolls" class="flex items-start ml-3">
-                <AppLabel
-                    text="Кореец:"
-                    text-size="mini"
-                    width="w-[150px]"
-                />
-                <AppLabel
-                    :text="'🕒 ' + formatTimeWithLeadingZeros(koreanProductivityRolls, 'hour')"
-                    :type="getStyleTypeByProductivity(koreanProductivityRolls)"
-                    text-size="mini"
-                    width="w-[200px]"
-                />
-            </div>
+            <!--&lt;!&ndash; __ Трудозатраты на американце &ndash;&gt;-->
+            <!--<div v-if="americanProductivityRolls" class="flex items-start ml-3">-->
+            <!--    <AppLabel-->
+            <!--        text="Американец:"-->
+            <!--        text-size="mini"-->
+            <!--        width="w-[150px]"-->
+            <!--    />-->
+            <!--    <AppLabel-->
+            <!--        :text="'🕒 ' + formatTimeWithLeadingZeros(americanProductivityRolls, 'hour')"-->
+            <!--        :type="getStyleTypeByProductivity(americanProductivityRolls)"-->
+            <!--        text-size="mini"-->
+            <!--        width="w-[200px]"-->
+            <!--    />-->
+            <!--</div>-->
 
-            <!-- attract: Разделительная линия -->
+            <!--&lt;!&ndash; __ Трудозатраты на немце &ndash;&gt;-->
+            <!--<div v-if="germanProductivityRolls" class="flex items-start ml-3">-->
+            <!--    <AppLabel-->
+            <!--        text="Немец:"-->
+            <!--        text-size="mini"-->
+            <!--        width="w-[150px]"-->
+            <!--    />-->
+            <!--    <AppLabel-->
+            <!--        :text="'🕒 ' + formatTimeWithLeadingZeros(germanProductivityRolls, 'hour')"-->
+            <!--        :type="getStyleTypeByProductivity(germanProductivityRolls)"-->
+            <!--        text-size="mini"-->
+            <!--        width="w-[200px]"-->
+            <!--    />-->
+            <!--</div>-->
+
+            <!--&lt;!&ndash; __ Трудозатраты на китайце &ndash;&gt;-->
+            <!--<div v-if="chinaProductivityRolls" class="flex items-start ml-3">-->
+            <!--    <AppLabel-->
+            <!--        text="Китаец:"-->
+            <!--        text-size="mini"-->
+            <!--        width="w-[150px]"-->
+            <!--    />-->
+            <!--    <AppLabel-->
+            <!--        :text="'🕒 ' + formatTimeWithLeadingZeros(chinaProductivityRolls, 'hour')"-->
+            <!--        :type="getStyleTypeByProductivity(chinaProductivityRolls)"-->
+            <!--        text-size="mini"-->
+            <!--        width="w-[200px]"-->
+            <!--    />-->
+            <!--</div>-->
+
+            <!--&lt;!&ndash; __ Трудозатраты на корейце &ndash;&gt;-->
+            <!--<div v-if="koreanProductivityRolls" class="flex items-start ml-3">-->
+            <!--    <AppLabel-->
+            <!--        text="Кореец:"-->
+            <!--        text-size="mini"-->
+            <!--        width="w-[150px]"-->
+            <!--    />-->
+            <!--    <AppLabel-->
+            <!--        :text="'🕒 ' + formatTimeWithLeadingZeros(koreanProductivityRolls, 'hour')"-->
+            <!--        :type="getStyleTypeByProductivity(koreanProductivityRolls)"-->
+            <!--        text-size="mini"-->
+            <!--        width="w-[200px]"-->
+            <!--    />-->
+            <!--</div>-->
+
+            <!-- __ Разделительная линия -->
             <TheDividerLine/>
 
-            <!-- attract: Общие трудозатраты  -->
+            <!-- __ Общие трудозатраты  -->
             <div class="flex items-start ml-3">
                 <AppLabel
                     text="Всего:"
@@ -385,7 +404,7 @@
 
     </div>
 
-    <!-- attract: Модальное окно выбора персонала   -->
+    <!-- __ Модальное окно выбора персонала   -->
     <!--    <div v-if="appModalAsyncCheckboxShown">-->
     <AppModalAsyncCheckbox
         ref="appModalAsyncCheckbox"
@@ -398,17 +417,17 @@
 
 </template>
 
-<script setup lang="ts">
-
-import { computed, /*onMounted,*/ onUnmounted, reactive, ref, watch } from 'vue'
+<script lang="ts" setup>
+import type { IFabricMachine } from '@/types'
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 
 import { useWorkersStore } from '@/stores/WorkersStore.ts'
-import { useFabricsStore } from '@/stores/FabricsStore.js'
+import { useFabricsStore } from '@/stores/FabricsStore'
 
 import {
     FABRIC_WORKING_SHIFT_LENGTH,
     FABRIC_TASK_STATUS,
-    FABRIC_MACHINES,
+    // FABRIC_MACHINES,
     // FABRICS_NULLABLE,
     // FABRIC_TASKS_EXECUTE,
 } from '@/app/constants/fabrics.js'
@@ -437,12 +456,16 @@ import TheDividerLine
 import AppModalAsyncCheckbox from '@/components/ui/modals/AppModalAsyncCheckbox.vue'
 import AppInputTextArea from '@/components/ui/inputs/AppInputTextArea.vue'
 
+// __ Loader
+import { useLoading } from 'vue-loading-overlay'
+import { loaderHandler } from '@/app/helpers/helpers.ts'
+
 
 const props = defineProps({
     task: {
-        type: Object,
+        type    : Object,
         required: false,
-        default: () => ({})
+        default : () => ({})
     },
 })
 
@@ -451,11 +474,15 @@ const emits = defineEmits(['selectWorkers', 'saveTaskDescription'])
 const workersStore = useWorkersStore()
 const fabricsStore = useFabricsStore()
 
+const isLoading = ref(true)
 
-// attract: Определяем модель для Общего комментария к дню СЗ
+const fabricsMachines = ref<IFabricMachine[]>([])
+
+
+// __ Определяем модель для Общего комментария к дню СЗ
 const taskCommonDescription = ref(props.task.common.description)
 
-// attract: Получаем длительность СЗ
+// __ Получаем длительность СЗ
 const getTaskDuration = (task) => {
 
     let tempDuration
@@ -469,8 +496,8 @@ const getTaskDuration = (task) => {
     tempDuration = Math.floor(tempDuration / 1000)
     return formatTimeWithLeadingZeros(tempDuration)
 }
-// attract: Длительность СЗ
-const duration = ref(getTaskDuration(props.task))
+// __ Длительность СЗ
+const duration        = ref(getTaskDuration(props.task))
 
 
 // __ Трудозатраты на СМ
@@ -478,28 +505,25 @@ const duration = ref(getTaskDuration(props.task))
 // __ то есть, когда есть физические рулоны, то считаем по физическим рулонам
 // __ иначе считаем по контекстным рулонам
 
-/**
- *
- * @param {IConstFabricMachine} machine
- * @returns {number}
- */
-const getProductivityByMachine = (machine) => {
+const getProductivityByMachine = (machine: IFabricMachine) => {
+    // console.log('machine: ', machine)
+
     if (
         props.task.common.status === FABRIC_TASK_STATUS.DONE.CODE ||
         props.task.common.status === FABRIC_TASK_STATUS.RUNNING.CODE ||
         props.task.common.status === FABRIC_TASK_STATUS.PENDING.CODE
     ) {
-        return getTotalRollsProductivity(props.task.machines[machine.TITLE].rolls)
+        return getTotalRollsProductivity(props.task.machines[machine.TITLE || ''].rolls)
     }
 
-    return getTotalExecRollsProductivityFromContextRolls(props.task.machines[machine.TITLE].rolls)
+    return getTotalExecRollsProductivityFromContextRolls(props.task.machines[machine.TITLE || ''].rolls)
 }
 
 // __ Трудозатраты на СМ
-const americanProductivityRolls = computed(() => getProductivityByMachine(FABRIC_MACHINES.AMERICAN))
-const germanProductivityRolls = computed(() => getProductivityByMachine(FABRIC_MACHINES.GERMAN))
-const chinaProductivityRolls = computed(() => getProductivityByMachine(FABRIC_MACHINES.CHINA))
-const koreanProductivityRolls = computed(() => getProductivityByMachine(FABRIC_MACHINES.KOREAN))
+// const americanProductivityRolls = computed(() => getProductivityByMachine(FABRIC_MACHINES.AMERICAN))
+// const germanProductivityRolls   = computed(() => getProductivityByMachine(FABRIC_MACHINES.GERMAN))
+// const chinaProductivityRolls    = computed(() => getProductivityByMachine(FABRIC_MACHINES.CHINA))
+// const koreanProductivityRolls   = computed(() => getProductivityByMachine(FABRIC_MACHINES.KOREAN))
 
 // TODO: Пока не делаю, потому что переналадка не сохраняется в базе, а формируется динамически
 // TODO: здесь выполнение и нет запросов к базе со временем переналадки
@@ -510,20 +534,23 @@ const koreanProductivityRolls = computed(() => getProductivityByMachine(FABRIC_M
 
 // console.log(americanProductivityTuning.value, germanProductivityTuning.value, chinaProductivityTuning.value, koreanProductivityTuning.value)
 
-const totalProductivityRolls = computed(() =>
-    americanProductivityRolls.value +
-    germanProductivityRolls.value +
-    chinaProductivityRolls.value +
-    koreanProductivityRolls.value
+const totalProductivityRolls = computed(() => {
+        return fabricsMachines.value.reduce((acc, machine) => acc + getProductivityByMachine(machine.machine), 0)
+    }
+
+    // americanProductivityRolls.value +
+    // germanProductivityRolls.value +
+    // chinaProductivityRolls.value +
+    // koreanProductivityRolls.value
 )
 
 
-// attract: Получаем тип стиля по продолжительности трудозатрат
+// __ Получаем тип стиля по продолжительности трудозатрат
 const getStyleTypeByProductivity = (productivity) => productivity <= FABRIC_WORKING_SHIFT_LENGTH ? 'success' : 'danger'
 
 let intervalId = null   // Для очистки интервала, если он будет создан, чтобы убрать утечки памяти
 
-// attract: Отслеживаем изменения задачи и вычисляем продолжительность СЗ
+// __ Отслеживаем изменения задачи и вычисляем продолжительность СЗ
 watch(() => props.task, (newTask) => {
 
     duration.value = getTaskDuration(newTask)
@@ -545,25 +572,25 @@ watch(() => props.task, (newTask) => {
 
 
 }, {
-    deep: true,
+    deep     : true,
     immediate: true,
 })
 
 
-// attract: Получаем ссылку на модальное окно для ввода данных о персонале с асинхронной функцией
+// __ Получаем ссылку на модальное окно для ввода данных о персонале с асинхронной функцией
 const appModalAsyncCheckbox = ref(null)
-const modalTypeCheckbox = ref('success')
-const modalTextCheckbox = ref(['Выберите сотрудников:', ''])
-const modalLegendCheckbox = ref('Список сотрудников:')
+const modalTypeCheckbox     = ref('success')
+const modalTextCheckbox     = ref(['Выберите сотрудников:', ''])
+const modalLegendCheckbox   = ref('Список сотрудников:')
 
 
-// attract: Выбираем персонал
-// attract: --------------------------------------------------
+// __ Выбираем персонал
+// __ --------------------------------------------------
 let workers
-const checkboxData = reactive({name: '', data: []})
-const selectData = reactive({name: '', data: []})
+const checkboxData = reactive({ name: '', data: [] })
+const selectData   = reactive({ name: '', data: [] })
 
-// attract: Подготавливаем данные для отображения выбора персонала и ответственного в рулонах
+// __ Подготавливаем данные для отображения выбора персонала и ответственного в рулонах
 const prepareWorkersData = async () => {
     // Получаем персонал, убираем нулевого сотрудника из персонала и сортируем по ФИО
     workers = await workersStore.getWorkers()
@@ -573,8 +600,8 @@ const prepareWorkersData = async () => {
     // console.log('props.task.machines: ', props.task.machines)
     // console.log(Object.keys(props.task.machines))
 
-    // attract: Получаем список всех сотрудников, которые уже есть в упоминании к ответственному в рулонах
-    // attract: чтобы их сделать не доступными для выбора
+    // __ Получаем список всех сотрудников, которые уже есть в упоминании к ответственному в рулонах
+    // __ чтобы их сделать не доступными для выбора
     const workersAlreadyExistsInExecuteRolls = new Set()
     // Собираем список сотрудников, которые уже есть в упоминании к ответственному в рулонах только в нужных режимах
     // потому что в других не доступно
@@ -599,46 +626,46 @@ const prepareWorkersData = async () => {
         // Warning: Здесь очень важно. Таскаем за собой запись этого работника в таблице worker_records
         // warning: чтобы обновлять на сервере эти записи
         currWorkerIdx = props.task.workers.findIndex((taskWorker) => taskWorker.id === worker.id)
-        recordId = currWorkerIdx !== -1 ? props.task.workers[currWorkerIdx].record_id : 0
+        recordId      = currWorkerIdx !== -1 ? props.task.workers[currWorkerIdx].record_id : 0
 
         return {
-            id: worker.id,
+            id       : worker.id,
             record_id: recordId,
-            name: `${worker.surname} ${worker.name} ${worker.patronymic}`,
-            checked: isFind,
-            disabled: workersAlreadyExistsInExecuteRolls.has(worker.id), // если работник уже есть в упоминании к ответственному в рулонах, то делаем его не доступным для выбора
+            name     : `${worker.surname} ${worker.name} ${worker.patronymic}`,
+            checked  : isFind,
+            disabled : workersAlreadyExistsInExecuteRolls.has(worker.id), // если работник уже есть в упоминании к ответственному в рулонах, то делаем его не доступным для выбора
         }
     })
 
-    // attract: Подготавливаем данные для отображения в чекбоксе выбора персонала
+    // __ Подготавливаем данные для отображения в чекбоксе выбора персонала
     checkboxData.name = 'workers'
     checkboxData.data = getCheckedWorkers
 
-    // attract: Подготавливаем данные для отображения в селекте выбора ответственного
+    // __ Подготавливаем данные для отображения в селекте выбора ответственного
     let selectWorkers = getCheckedWorkers.map((worker) => {
         if (worker.checked) {
-            const tempWorker = {...worker}
+            const tempWorker = { ...worker }
             delete tempWorker.checked
-            tempWorker.name = getFormatFIOFromFullNameString(tempWorker.name)
+            tempWorker.name     = getFormatFIOFromFullNameString(tempWorker.name)
             tempWorker.disabled = false
             return tempWorker
         }
     })
 
     selectWorkers = selectWorkers.filter((worker) => worker)    // убираем элементы, которые не выбраны в персонале
-    selectWorkers.unshift({id: 0, name: 'Не выбран', disabled: true})
+    selectWorkers.unshift({ id: 0, name: 'Не выбран', disabled: true })
 
 
     selectData.name = 'workers'
     selectData.data = selectWorkers
 
-    // attract: записываем в глобальный объект данные для чекбокса
+    // __ записываем в глобальный объект данные для чекбокса
     fabricsStore.globalSelectWorkers.value = selectData
 
     // console.log('selectData: ', selectData)
 }
 
-// attract: Выбираем персонал
+// __ Выбираем персонал
 const selectWorkers = async () => {
 
     await prepareWorkersData()
@@ -651,14 +678,14 @@ const selectWorkers = async () => {
 
 }
 
-// attract: Подготавливаем данные для отображения выбора персонала и ответственного в рулонах
+// __ Подготавливаем данные для отображения выбора персонала и ответственного в рулонах
 watch(() => props.task, async () => {
     await prepareWorkersData()
-}, {deep: true, immediate: true})
+}, { deep: true, immediate: true })
 
-// attract: --------------------------------------------------
+// __ --------------------------------------------------
 
-// attract: Обновляем общее описание ко дню СЗ
+// __ Обновляем общее описание ко дню СЗ
 const updateTaskCommonDescription = () => {
     // if (!taskCommonDescription.value) return
     // console.log(taskCommonDescription.value)
@@ -675,15 +702,36 @@ const updateTaskCommonDescription = () => {
 // const team = await fabricsStore.getFabricTeamNumberByDate('2025-05-27')
 // console.log('team: ', team)
 
+
+
+// __ Получаем список всех стегальных машин
+const getFabricsMachines = async () => {
+    fabricsMachines.value = await fabricsStore.getFabricsMachines() as IFabricMachine[]
+}
+
+
+onMounted(async () => {
+    isLoading.value      = true
+    const loadingService = useLoading()
+    await loaderHandler(
+        loadingService,
+        async () => {
+            await getFabricsMachines()      // Получаем список машин
+        },
+        undefined,
+        // false,
+    )
+
+})
+
 onUnmounted(async () => {
     if (intervalId !== null) {
         clearInterval(intervalId)
     }
 
-    // attract: Вызываем пересчет данных о работниках, чтобы определить все глобальное
+    // __ Вызываем пересчет данных о работниках, чтобы определить все глобальное
     // await prepareWorkersData()
 })
-
 </script>
 
 <style scoped>

@@ -47,9 +47,15 @@ Route::get('/fabrics/pictures/schemas', [CellFabricPictureSchemaController::clas
 
 
 // __ Стегальные машины
-Route::get('/fabrics/machines', [CellFabricMachineController::class, 'machines'])->middleware('jwt.auth');
-Route::get('/fabrics/machine/{id}', [CellFabricMachineController::class, 'machine'])->middleware('jwt.auth');
-Route::patch('/fabrics/machine/set/active', [CellFabricMachineController::class, 'setMachineActive'])->middleware('jwt.auth');
+Route::prefix('fabrics')
+    ->middleware('jwt.auth')
+    ->group(function () {
+        Route::get('machines', [CellFabricMachineController::class, 'machines']);
+        Route::get('machine/{id}', [CellFabricMachineController::class, 'machine']);
+        Route::post('machine', [CellFabricMachineController::class, 'createFabricMachine']);
+        Route::put('machine', [CellFabricMachineController::class, 'updateFabricMachine']);
+        Route::patch('machine/set/active', [CellFabricMachineController::class, 'setMachineActive']);
+    });
 
 
 // __ Загрузка расхода ПС
@@ -64,7 +70,6 @@ Route::post('/fabrics/orders/order/save', [CellFabricOrderController::class, 'sa
 Route::prefix('/fabrics/tasks')
     ->middleware('jwt.auth')
     ->group(function () {
-
         // descr: Получаем список СЗ, период в query
         Route::get('/', [CellFabricTasksDateController::class, 'tasks']);
 

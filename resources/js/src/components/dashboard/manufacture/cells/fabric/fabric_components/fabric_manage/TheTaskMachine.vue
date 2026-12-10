@@ -106,7 +106,7 @@ import draggable from 'vuedraggable'
 
 import type { FabricMachineTitles, IRoll, ITaskItem, TaskStatusUnionType } from '@/types'
 
-import { useFabricsStore } from '@/stores/FabricsStore.js'
+import { useFabricsStore } from '@/stores/FabricsStore'
 
 import {
     type IConstFabricMachine,

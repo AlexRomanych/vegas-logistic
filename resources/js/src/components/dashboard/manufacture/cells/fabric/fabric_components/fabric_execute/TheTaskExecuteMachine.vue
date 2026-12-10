@@ -76,7 +76,7 @@
 import { reactive, ref } from 'vue'
 
 
-import { useFabricsStore } from '@/stores/FabricsStore.js'
+import { useFabricsStore } from '@/stores/FabricsStore.ts'
 
 import { FABRIC_MACHINES, NEW_ROLL, FABRIC_TASK_STATUS } from '@/app/constants/fabrics.js'
 import {

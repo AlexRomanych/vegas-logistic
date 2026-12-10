@@ -223,7 +223,7 @@ import {
     // sameAs
 } from '@vuelidate/validators'
 
-import { useFabricsStore } from '@/stores/FabricsStore.js'
+import { useFabricsStore } from '@/stores/FabricsStore'
 
 import {
     NEW_FABRIC_PICTURE,

@@ -239,8 +239,8 @@
 
                         <!-- attract: Трудозатраты -->
                         <AppLabel
-                            align="center"
                             :text="'Всего: ' + getProductivityTotalTask(task)"
+                            align="center"
                             textSize="mini"
                             title="Всплывающая подсказка"
                             type="info"
@@ -260,22 +260,22 @@
                             />
                         </router-link>
 
-<!--                        <AppLabel-->
-<!--                            align="center"-->
-<!--                            text="Закрыть"-->
-<!--                            textSize="mini"-->
-<!--                            title="Всплывающая подсказка"-->
-<!--                            type="danger"-->
-<!--                            width=""-->
-<!--                        />-->
+                        <!--                        <AppLabel-->
+                        <!--                            align="center"-->
+                        <!--                            text="Закрыть"-->
+                        <!--                            textSize="mini"-->
+                        <!--                            title="Всплывающая подсказка"-->
+                        <!--                            type="danger"-->
+                        <!--                            width=""-->
+                        <!--                        />-->
 
-<!--                        <AppLabel-->
-<!--                            align="center"-->
-<!--                            text="Детали"-->
-<!--                            textSize="mini"-->
-<!--                            title="Всплывающая подсказка"-->
-<!--                            width=""-->
-<!--                        />-->
+                        <!--                        <AppLabel-->
+                        <!--                            align="center"-->
+                        <!--                            text="Детали"-->
+                        <!--                            textSize="mini"-->
+                        <!--                            title="Всплывающая подсказка"-->
+                        <!--                            width=""-->
+                        <!--                        />-->
 
                     </div>
 
@@ -307,21 +307,21 @@
 
 <script setup>
 
-import {reactive, ref, watch} from 'vue'
+import { reactive, ref, watch } from 'vue'
 
-import {useFabricsStore} from '/resources/js/src/stores/FabricsStore.js'
+import { useFabricsStore } from '@/stores/FabricsStore'
 
 import {
     FABRIC_ROLL_STATUS, FABRIC_TASK_STATUS,
     FABRIC_WORKING_SHIFT_LENGTH,
     FABRICS_NULLABLE
-} from '/resources/js/src/app/constants/fabrics.js'
+} from '@/app/constants/fabrics.js'
 
 import {
     formatTimeWithLeadingZeros,
     getDayOfWeek,
     getDayOfWeekStyle
-} from '/resources/js/src/app/helpers/helpers_date.js'
+} from '@/app/helpers/helpers_date.js'
 
 import {
     addEmptyFabricTasks,
@@ -335,11 +335,11 @@ import {
     getProductivityTotal,
     getFabricTaskStatusByCode,
     getProductivityTotalTask
-} from '/resources/js/src/app/helpers/manufacture/helpers_fabric.js'
+} from '@/app/helpers/manufacture/helpers_fabric.js'
 
-import AppLabel from '/resources/js/src/components/ui/labels/AppLabel.vue'
-import AppCallout from '/resources/js/src/components/ui/callouts/AppCallout.vue'
-import AppModalAsyncMultiLine from '/resources/js/src/components/ui/modals/AppModalAsyncMultiline.vue'
+import AppLabel from '@/components/ui/labels/AppLabel.vue'
+import AppCallout from '@/components/ui/callouts/AppCallout.vue'
+import AppModalAsyncMultiLine from '@/components/ui/modals/AppModalAsyncMultiline.vue'
 
 
 const fabricsStore = useFabricsStore()
@@ -354,7 +354,7 @@ const getFabrics = async () => {
     fabricsStore.fabricsMemory = fabrics
     return fabrics
 }
-const fabrics = ref(await getFabrics())
+const fabrics    = ref(await getFabrics())
 
 // attract: Получаем период отображения сменного задания
 const tasksPeriod = getFabricTasksPeriod()
@@ -364,7 +364,7 @@ const getFabricTasks = async (tasksPeriod) => {
     fabricsStore.globalCalendarChangeFlag = false           // attract: Сбрасываем флаг изменений
     return await fabricsStore.getTasksByPeriod(tasksPeriod)
 }
-const tasks = ref(await getFabricTasks(tasksPeriod))
+const tasks          = ref(await getFabricTasks(tasksPeriod))
 
 // attract: формируем полный (дополненный) массив сменных заданий
 const tasksData = reactive(addEmptyFabricTasks(tasks.value, tasksPeriod))
@@ -381,16 +381,16 @@ console.log('machines: ', machines.value)
 
 
 // attract: Callout для вывода ошибок и предупреждений
-const calloutType = ref('danger')
-const calloutText = ref('')
-const calloutShow = ref(false)
+const calloutType  = ref('danger')
+const calloutText  = ref('')
+const calloutShow  = ref(false)
 const calloutClose = (delay = 5000) => setTimeout(() => calloutShow.value = false, delay) // закрываем callout
 
 
 // attract: Получаем ссылку на модальное для подтверждений окно с асинхронной функцией
 const appModalAsync = ref(null)
-const modalText = ref([])
-const modalType = ref('danger')
+const modalText     = ref([])
+const modalType     = ref('danger')
 
 
 // attract: Считаем общие трудозатраты по всем рулонам и определяем стиль для вывода
@@ -409,14 +409,14 @@ const getOverflowProductivityType = (rolls) => {
 
 // attract: Берем ПС
 const onDragStart = (event, task, machine, roll) => {
-    event.dataTransfer.dropEffect = 'move'
+    event.dataTransfer.dropEffect    = 'move'
     event.dataTransfer.effectAllowed = 'move'
 
     const transferObject = {
-        taskDate: task.date,
+        taskDate    : task.date,
         machineIndex: machine.index,
-        machineId: machine.id,
-        rollId: roll.id,
+        machineId   : machine.id,
+        rollId      : roll.id,
     }
 
     event.dataTransfer.setData('transferObject', JSON.stringify(transferObject))
@@ -500,14 +500,14 @@ const getMachineColWidthCSS = (colWidth) => `w-[${colWidth}px]`
 
 const machineColWidth = ref(getMachineColWidthCSS(378))         // 378 под стегальную машину (указываем динамический стиль в <style> для загрузки)
 
-const dateColWidth = ref(getMachineColWidthCSS(48))             // под дату
+const dateColWidth     = ref(getMachineColWidthCSS(48))             // под дату
 const leftDateColWidth = ref(getMachineColWidthCSS(50))         // под дату слева
-const actionsColWidth = ref(getMachineColWidthCSS(150))          // под действия
+const actionsColWidth  = ref(getMachineColWidthCSS(150))          // под действия
 
-const fabricColWidth = ref(getMachineColWidthCSS(200))          // название ПС
-const amountRollsColWidth = ref(getMachineColWidthCSS(30))      // кол-во в рулонах
+const fabricColWidth       = ref(getMachineColWidthCSS(200))          // название ПС
+const amountRollsColWidth  = ref(getMachineColWidthCSS(30))      // кол-во в рулонах
 const amountMetersColWidth = ref(getMachineColWidthCSS(40))     // кол-во в погонных метрах
-const laborsColWidth = ref(getMachineColWidthCSS(80))           // трудозатраты
+const laborsColWidth       = ref(getMachineColWidthCSS(80))           // трудозатраты
 
 
 </script>

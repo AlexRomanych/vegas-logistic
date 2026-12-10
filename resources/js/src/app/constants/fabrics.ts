@@ -1,6 +1,6 @@
 // Info Тут все константы, касающиеся участка Стежки
 
-import type { ITaskStatus, IRoll, IFabric, ITaskItem, IRollStatus } from '@/types'
+import type { ITaskStatus, IRoll, IFabric, ITaskItem, IRollStatus, IFabricMachine } from '@/types'
 import type { IColorTypes } from '@/app/constants/colorsClasses.ts'
 
 /*
@@ -54,6 +54,16 @@ export const WARNINGS_RANGES = Object.freeze({
         TYPE      : 'success',
     },
 })
+
+
+// ___ Болванка Стегальной Машины
+export const FABRIC_MACHINE_DRAFT = {
+    id         : 0,
+    active     : true,
+    name       : '',
+    short_name : '',
+    description: null,
+} as const satisfies IFabricMachine
 
 
 // ___ Тут все константы, касающиеся статусов СЗ
@@ -453,54 +463,52 @@ export const NEW_FABRIC_PICTURE = {
 
 
 // __ Скелет объекта сменного задания
-export const TASK_DRAFT: ITaskItem =
-                 {
-                     id      : 0,
-                     date    : '',
-                     common  : {
-                         id         : 0,
-                         team       : 1,
-                         status     : FABRIC_TASK_STATUS.UNKNOWN.CODE,
-                         description: '',
-                         active     : false,
-                         created_at : '',
-                         created_by : '',
-                         start_at   : null,
-                         finish_at  : null,
-
-                     },
-                     machines: {
-                         american: {
-                             rolls       : [],
-                             description : '',
-                             active      : true,
-                             finish_at   : null,
-                             lastExecRoll: null,
-                         },
-                         german  : {
-                             rolls       : [],
-                             description : '',
-                             active      : true,
-                             finish_at   : null,
-                             lastExecRoll: null,
-                         },
-                         china   : {
-                             rolls       : [],
-                             description : '',
-                             active      : true,
-                             finish_at   : null,
-                             lastExecRoll: null,
-                         },
-                         korean  : {
-                             rolls       : [],
-                             description : '',
-                             active      : true,
-                             finish_at   : null,
-                             lastExecRoll: null,
-                         },
-                     },
-                     workers : [],
-                 }
+export const TASK_DRAFT: ITaskItem = {
+    id      : 0,
+    date    : '',
+    common  : {
+        id         : 0,
+        team       : 1,
+        status     : FABRIC_TASK_STATUS.UNKNOWN.CODE,
+        description: '',
+        active     : false,
+        created_at : '',
+        created_by : '',
+        start_at   : null,
+        finish_at  : null,
+    },
+    machines: {
+        american: {
+            rolls       : [],
+            description : '',
+            active      : true,
+            finish_at   : null,
+            lastExecRoll: null,
+        },
+        german  : {
+            rolls       : [],
+            description : '',
+            active      : true,
+            finish_at   : null,
+            lastExecRoll: null,
+        },
+        china   : {
+            rolls       : [],
+            description : '',
+            active      : true,
+            finish_at   : null,
+            lastExecRoll: null,
+        },
+        korean  : {
+            rolls       : [],
+            description : '',
+            active      : true,
+            finish_at   : null,
+            lastExecRoll: null,
+        },
+    },
+    workers : [],
+}
 
 // __ Константы функционала
 export const FABRIC_MANAGE  = 'manage'       // __ Управление СЗ

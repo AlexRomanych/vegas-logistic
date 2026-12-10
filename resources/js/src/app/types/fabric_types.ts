@@ -61,13 +61,22 @@ export interface ITaskItem {
 }
 
 
-// __ Стегальные машины
+// __ Стегальная машина (СМ)
 export interface IFabricMachine {
-    ID: number
-    TITLE: string
-    NAME: string,
-    INDEX: string,
+    id: number
+    active: boolean
+    name: string
+    short_name: string
+    description: string | null
+
+    machine?: IConstFabricMachine | null
+
+    ID?: number
+    TITLE?: string
+    NAME?: string,
+    INDEX?: string,
 }
+
 
 export type MachineUnionType =
     typeof FABRIC_MACHINES.AMERICAN
@@ -231,16 +240,6 @@ export interface IFabricPictureItem {
 export interface IFabricMachineItem {
     machine: IFabricMachine
     schema: IFabricSchema
-}
-
-
-// __ Стегальная машина (СМ)
-export interface IFabricMachine {
-    id: number
-    active: boolean
-    name: string
-    short_name: string
-    description: string | null
 }
 
 export interface IFabricSchema {

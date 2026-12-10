@@ -272,7 +272,7 @@ import type { IColorTypes } from '@/app/constants/colorsClasses.js'
 import type { IGlobalProductivity, IRenderData, IRoll, ITaskItem } from '@/types'
 import { FABRIC_WORKING_SHIFT_LENGTH, type IConstFabricMachine } from '@/app/constants/fabrics.ts'
 
-import { useFabricsStore } from '@/stores/FabricsStore.js'
+import { useFabricsStore } from '@/stores/FabricsStore'
 
 import { getColorClassByType } from '@/app/helpers/helpers.js'
 import { formatTimeWithLeadingZeros } from '@/app/helpers/helpers_date'

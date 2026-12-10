@@ -21,10 +21,11 @@ class FabricTasksDateResource extends JsonResource
     {
 
         // __Заполняем массив с именами стегальных машин
-        $machinesNames = [];
-        for ($i = FABRIC_MACHINE_AMERICAN_ID; $i <= FABRIC_MACHINE_KOREAN_ID; $i++) {
-            $machinesNames[] = FabricService::getFabricMachineNameById($i); // Получаем название машины
-        }
+        $machinesNames = FabricService::getFabricMachineNames();
+        //$machinesNames = [];
+        //for ($i = FABRIC_MACHINE_AMERICAN_ID; $i <= FABRIC_MACHINE_KOREAN_ID; $i++) {
+        //    $machinesNames[] = FabricService::getFabricMachineNameById($i); // Получаем название машины
+        //}
 
         // __Формируем массив с данными о машине
         $machines = [];

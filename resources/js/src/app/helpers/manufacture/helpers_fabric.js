@@ -106,14 +106,31 @@ export function getFabricTasksPeriod() {
  *
  * @param fabricTasks
  * @param {null | ITaskPeriod} period
+ * @param {IFabricMachine[]} fabricMachines
  */
-export function addEmptyFabricTasks(fabricTasks = [], period = null) {
+export function addEmptyFabricTasks(fabricTasks = [], period = null, fabricMachines = []) {
     // console.log('period: ', period)
     // страховочка
     if (!Array.isArray(fabricTasks)) fabricTasks = []
 
+
+
+    const draftMachines = fabricMachines.reduce((acc, machine) => {
+        acc[getFabricMachineKeyById(machine.id)] = {
+            rolls       : [],
+            description : '',
+            active      : true,
+            finish_at   : null,
+            lastExecRoll: null,
+        }
+        return acc
+    }, {})
+
     // создаем пустой объект с данными для формы создания сменного задания (болванка)
-    const taskDraft = TASK_DRAFT
+    const taskDraft = JSON.parse(JSON.stringify({
+        ...TASK_DRAFT,
+        machines: draftMachines,
+    }))
 
 
     // const taskDraft = {
@@ -624,6 +641,8 @@ export function getTotalProductivityGlobal(globalProductivity, machine) {
  * @returns {number}
  */
 export function getTotalRollProductivityGlobal(globalProductivity, machine) {
+    // console.log('globalProductivity: ', globalProductivity)
+
     return globalProductivity[machine.TITLE]
         .filter(timeItem => !timeItem.isTuning)
         .reduce((acc, timeItem) => acc + timeItem.time, 0)
@@ -705,3 +724,8 @@ export function getRollExecStatusByCode(statusCode) {
 //         catchErrorHandler('LocalStorage: ', e)
 //     }
 // }
+
+// __ Получаем ключ СМ по id
+export function getFabricMachineKeyById(id) {
+    return `machine-${id}`
+}

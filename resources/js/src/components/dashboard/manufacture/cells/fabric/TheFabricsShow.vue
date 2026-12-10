@@ -528,7 +528,7 @@
 <script setup>
 import { ref, watch } from 'vue'
 
-import { useFabricsStore } from '@/stores/FabricsStore.js'
+import { useFabricsStore } from '@/stores/FabricsStore'
 
 import { FABRIC_MACHINES } from '@/app/constants/fabrics.js'
 

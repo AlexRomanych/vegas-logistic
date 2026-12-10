@@ -29,9 +29,9 @@
 
         <div class="mb-3">
             <AppLabelMultiLine
+                :text="['Следующие ПС отсутствуют в базе данных и будут недоступны для расчета.', 'Удалите их из файла или добавьте в базу данных.']"
                 align="center"
                 height="h-[50px]"
-                :text="['Следующие ПС отсутствуют в базе данных и будут недоступны для расчета.', 'Удалите их из файла или добавьте в базу данных.']"
                 type="danger"
                 width="w-[600px]"
             />
@@ -67,12 +67,12 @@
 
 <script setup>
 
-import {ref} from 'vue'
+import { ref } from 'vue'
 
-import {useFabricsStore} from '@/stores/FabricsStore.js'
+import { useFabricsStore } from '@/stores/FabricsStore'
 
-import {getFileContent} from '@/app/helpers/helpers_file_reader.js'
-import {isJSON} from '@/app/helpers/helpers_checks.ts'
+import { getFileContent } from '@/app/helpers/helpers_file_reader.js'
+import { isJSON } from '@/app/helpers/helpers_checks.ts'
 
 import AppInputFile from '@/components/ui/inputs/AppInputFile.vue'
 import AppButton from '@/components/ui/buttons/AppButton.vue'
@@ -81,8 +81,8 @@ import AppLabel from '@/components/ui/labels/AppLabel.vue'
 import AppLabelMultiLine from '@/components/ui/labels/AppLabelMultiLine.vue'
 
 const selectedFile = ref(null)
-const isDataJson = ref(true)                // Проверка на тип файла для вызова Callout
-const opResult = ref(false)                 // Проверка на результат выполнения операции
+const isDataJson   = ref(true)                // Проверка на тип файла для вызова Callout
+const opResult     = ref(false)                 // Проверка на результат выполнения операции
 const opResultText = ref('')                // Сообщение результата операции
 const opResultType = ref('danger')          // Тип результата операции
 
@@ -116,7 +116,7 @@ const uploadFile = async (buttonId) => {
             // Отправляем в RAW формате и возвращаем результат операции
             // todo сделать проверку на существующие заявки
             const fabricsStore = useFabricsStore()
-            const res = await fabricsStore.uploadFabricsOrders(fileData)
+            const res          = await fabricsStore.uploadFabricsOrders(fileData)
             // const res = await ordersStore.uploadOrders(fileData)
 
             // console.log('uploadOrders', res)
@@ -154,7 +154,7 @@ const uploadFile = async (buttonId) => {
 
         opResult.value = true
         setTimeout(() => {
-            opResult.value = false
+            opResult.value   = false
             isDataJson.value = true
         }, 5000)
     }

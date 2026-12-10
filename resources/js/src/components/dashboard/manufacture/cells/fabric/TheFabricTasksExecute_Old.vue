@@ -125,7 +125,7 @@
 <script setup>
 import { ref, reactive, watch } from 'vue'
 
-import { useFabricsStore } from '@/stores/FabricsStore.js'
+import { useFabricsStore } from '@/stores/FabricsStore'
 
 import {
     FABRIC_TASK_STATUS,

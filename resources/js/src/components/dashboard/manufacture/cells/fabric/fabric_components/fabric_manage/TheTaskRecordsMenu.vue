@@ -116,7 +116,7 @@ import type {
 } from '@/types'
 import type { IFontsType } from '@/app/constants/fontSizes.ts'
 
-import { useFabricsStore } from '@/stores/FabricsStore.js'
+import { useFabricsStore } from '@/stores/FabricsStore'
 
 import {
     FABRIC_DEFAULT_TUNING_TIME,
@@ -333,6 +333,8 @@ const saveRollsOrder = () => {
 watch(
     () => fabricsStore.globalTaskProductivity,
     () => {
+        console.log('fabricsStore.globalTaskProductivity: ', fabricsStore.globalTaskProductivity)
+
         totalProductivity.value = getTotalProductivityGlobal(
             fabricsStore.globalTaskProductivity as unknown as IGlobalProductivity,
             props.machine

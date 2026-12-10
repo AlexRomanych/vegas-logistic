@@ -131,7 +131,9 @@ export const BLOCK_TASK_DRAFT: IBlockTask = {
             started_at : null,
         }
 
-    }
+    },
+
+    manual_adding: false,
 }
 
 

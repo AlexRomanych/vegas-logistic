@@ -308,7 +308,7 @@ import type {
     TaskStatusUnionType
 } from '@/types'
 
-import { useFabricsStore } from '@/stores/FabricsStore.js'
+import { useFabricsStore } from '@/stores/FabricsStore'
 
 import {
     FABRIC_DEFAULT_TUNING_TIME,

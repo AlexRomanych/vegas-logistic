@@ -96,9 +96,9 @@
 
 import { onMounted, reactive, ref } from 'vue'
 
-import type { ITimeItem, ITimePictureSchema } from '@/types'
+import type { IFabricMachine, ITimeItem, ITimePictureSchema } from '@/types'
 
-import { useFabricsStore } from '@/stores/FabricsStore.js'
+import { useFabricsStore } from '@/stores/FabricsStore'
 import { FABRIC_MACHINES, type IConstFabricMachine, type IMachineKey } from '@/app/constants/fabrics.ts'
 
 import { deepCopy } from '@/app/helpers/helpers_lib.ts'
@@ -112,6 +112,7 @@ import AppInputNumberSimpleTS from '@/components/ui/inputs/AppInputNumberSimpleT
 // __ Loader
 import { useLoading } from 'vue-loading-overlay'
 import { loaderHandler } from '@/app/helpers/helpers.ts'
+import { getFabricMachineKeyById } from '@/app/helpers/manufacture/helpers_fabric'
 
 
 const isLoading = ref(true)
@@ -123,18 +124,18 @@ interface ITab {
     shown: boolean,
     typePassive: string
     active: boolean
-    machine: IConstFabricMachine
+    machine: IFabricMachine
 }
 
-type ITabKey = 'common' | 'american' | 'german' | 'china' | 'korean'
-type ITabs = Record<ITabKey, ITab>
+type ITabs = Record<string, ITab>
 
 
 const fabricsStore = useFabricsStore()
 
 // __ Подготавливаем переменные
-const tuningTimes = ref<ITimeItem[]>([])
-const renderTimes = ref<ITimeItem[]>([])
+const tuningTimes     = ref<ITimeItem[]>([])
+const renderTimes     = ref<ITimeItem[]>([])
+const fabricsMachines = ref<IFabricMachine[]>([])
 
 const showZeros = ref<null | boolean>(null) // Показывать нули в таблице
 
@@ -143,50 +144,85 @@ const showZeros = ref<null | boolean>(null) // Показывать нули в 
 const TYPE_PASSIVE = 'dark'
 
 // __ Общая вкладка
-const COMMON_TAB: IConstFabricMachine = {
-    ID: 0,
-    TITLE: '',
-    NAME: 'Все стегальные',
+const COMMON_TAB: IFabricMachine = {
+    ID    : 0,
+    TITLE : '',
+    NAME  : 'Все стегальные',
     ORIGIN: 'машины',
-    INDEX: 'common',
-    TYPE: 'dark'
+    INDEX : 'common',
+    TYPE  : 'dark'
 }
 
-const tabs: ITabs = reactive({
-    common: {
-        shown: true,
-        active: false,
-        typePassive: TYPE_PASSIVE,
-        machine: COMMON_TAB
-    },
-    american: {
-        shown: true,
-        active: false,
-        typePassive: TYPE_PASSIVE,
-        machine: FABRIC_MACHINES.AMERICAN
-    },
-    german: {
-        shown: true,
-        active: false,
-        typePassive: TYPE_PASSIVE,
-        machine: FABRIC_MACHINES.GERMAN
-    },
-    china: {
-        shown: true,
-        active: false,
-        typePassive: TYPE_PASSIVE,
-        machine: FABRIC_MACHINES.CHINA
-    },
-    korean: {
-        shown: true,
-        active: false,
-        typePassive: TYPE_PASSIVE,
-        machine: FABRIC_MACHINES.KOREAN
-    },
-    // oneNeedle: {id: FABRIC_MACHINES.AMERICAN, shown: true, name: ['Одноиголка', '']},
-    // test: {id: 6, shown: true, name: ['Machine', 'Test']},
-})
+const tabs = reactive({} as ITabs)
 
+const setTabs = () => {
+    const nextTabs: ITabs = {
+        common: {
+            shown      : true,
+            active     : false,
+            typePassive: TYPE_PASSIVE,
+            machine    : COMMON_TAB
+        },
+    }
+
+    fabricsMachines.value.forEach(machine => {
+        nextTabs[getFabricMachineKeyById(machine.id)] = {
+            shown      : true,
+            active     : false,
+            typePassive: TYPE_PASSIVE,
+            machine    : machine.machine,
+        }
+
+    })
+
+
+    // Если нужно полностью заменить набор ключей (например, при повторном вызове setTabs):
+    for (const key of Object.keys(tabs)) {
+        delete tabs[key]
+    }
+    Object.assign(tabs, nextTabs)
+}
+
+
+// const tabs: ITabs = reactive({
+//     common  : {
+//         shown      : true,
+//         active     : false,
+//         typePassive: TYPE_PASSIVE,
+//         machine    : COMMON_TAB
+//     },
+//     american: {
+//         shown      : true,
+//         active     : false,
+//         typePassive: TYPE_PASSIVE,
+//         machine    : FABRIC_MACHINES.AMERICAN
+//     },
+//     german  : {
+//         shown      : true,
+//         active     : false,
+//         typePassive: TYPE_PASSIVE,
+//         machine    : FABRIC_MACHINES.GERMAN
+//     },
+//     china   : {
+//         shown      : true,
+//         active     : false,
+//         typePassive: TYPE_PASSIVE,
+//         machine    : FABRIC_MACHINES.CHINA
+//     },
+//     korean  : {
+//         shown      : true,
+//         active     : false,
+//         typePassive: TYPE_PASSIVE,
+//         machine    : FABRIC_MACHINES.KOREAN
+//     },
+//     // oneNeedle: {id: FABRIC_MACHINES.AMERICAN, shown: true, name: ['Одноиголка', '']},
+//     // test: {id: 6, shown: true, name: ['Machine', 'Test']},
+// })
+
+// __ Получаем список всех стегальных машин
+const getFabricsMachines = async () => {
+    fabricsMachines.value = await fabricsStore.getFabricsMachines() as IFabricMachine[]
+}
 
 // __ Получаем время переналадки
 const getTuningTime = async () => {
@@ -195,18 +231,18 @@ const getTuningTime = async () => {
 
     // Дополняем матрицу пустыми объектами
     const NULL_PICTURE: ITimePictureSchema = {
-        pic: {
-            id: 0,
-            name: '',
-            active: true,
+        pic        : {
+            id     : 0,
+            name   : '',
+            active : true,
             machine: {
-                id: 0,
-                name: '',
+                id        : 0,
+                name      : '',
                 short_name: ''
             }
         },
         tuning_time: 0,
-        db: false,  // __ Для отрисовки '0' в компоненте (признак, что это время из БД на сервере, а не сгенерировано на фронте)
+        db         : false,  // __ Для отрисовки '0' в компоненте (признак, что это время из БД на сервере, а не сгенерировано на фронте)
     }
 
     tuningTimes.value.forEach((time, /*index*/) => {
@@ -217,10 +253,10 @@ const getTuningTime = async () => {
             if (!findTime) {
                 const dubNullPicture = JSON.parse(JSON.stringify(NULL_PICTURE)) as ITimePictureSchema
 
-                dubNullPicture.pic.id = subTime.id
-                dubNullPicture.pic.name = subTime.name
-                dubNullPicture.pic.active = subTime.active
-                dubNullPicture.pic.machine = {...subTime.machine}
+                dubNullPicture.pic.id      = subTime.id
+                dubNullPicture.pic.name    = subTime.name
+                dubNullPicture.pic.active  = subTime.active
+                dubNullPicture.pic.machine = { ...subTime.machine }
                 dubNullPicture.tuning_time = 0
 
                 time.pictures.push(dubNullPicture)
@@ -314,7 +350,7 @@ const handleTime = async (time: ITimeItem, subTime: ITimePictureSchema) => {
     showZeros.value = subTime.db!
 
     // Находим исходник, из которого все копируется
-    const findTime = tuningTimes.value.find(item => item.id === time.id)
+    const findTime    = tuningTimes.value.find(item => item.id === time.id)
     const findSubTime = findTime?.pictures.find(item => item.pic.id === subTime.pic.id)
 
     // Выходим, если не заполнено время, возвращая копию из массива
@@ -327,11 +363,12 @@ const handleTime = async (time: ITimeItem, subTime: ITimePictureSchema) => {
 
     if (subTime.tuning_time === findSubTime?.tuning_time && subTime.db) return    // Выходим, если время не изменилось
 
-    /*const res =*/ await fabricsStore.setFabricsPicturesTuningTime(time.id, subTime.pic.id, subTime.tuning_time) // Обновляем время
+    /*const res =*/
+    await fabricsStore.setFabricsPicturesTuningTime(time.id, subTime.pic.id, subTime.tuning_time) // Обновляем время
 
     if (findSubTime) {
         findSubTime.tuning_time = subTime.tuning_time   // Обновляем время в исходнике без перезагрузки
-        findSubTime.db = true   // Обновляем признак, что время из БД на сервере, а не сгенерировано на фронте
+        findSubTime.db          = true   // Обновляем признак, что время из БД на сервере, а не сгенерировано на фронте
     }
 
 }
@@ -352,9 +389,9 @@ const eraseTime = async (time: ITimeItem, subTime: ITimePictureSchema) => {
 
     await fabricsStore.deleteFabricsPicturesTuningTime(time.id, subTime.pic.id)
 
-    subTime.tuning_time = 0
+    subTime.tuning_time     = 0
     findSubTime.tuning_time = subTime.tuning_time // Обновляем время в исходнике без перезагрузки
-    findSubTime.db = false // Обновляем признак, что время из БД на сервере, а не сгенерировано на фронте
+    findSubTime.db          = false // Обновляем признак, что время из БД на сервере, а не сгенерировано на фронте
 }
 
 
@@ -365,12 +402,17 @@ const takeFocus = (/*time: ITimeItem, subTime: ITimePictureSchema*/) => {
 
 onMounted(async () => {
 
-    isLoading.value = true
+    isLoading.value      = true
     const loadingService = useLoading()
     await loaderHandler(
         loadingService,
         async () => {
-            await getTuningTime()
+            await Promise.all([
+                await getTuningTime(),
+                await getFabricsMachines(),
+            ])
+
+            setTabs()
             setActiveTab(tabs.common)
         },
         undefined,

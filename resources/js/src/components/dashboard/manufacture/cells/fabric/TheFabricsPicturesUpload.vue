@@ -36,20 +36,20 @@
 
 <script setup>
 // import axios from 'axios';
-import {ref} from 'vue'
-import AppInputFile from '/resources/js/src/components/ui/inputs/AppInputFile.vue'
+import { ref } from 'vue'
+import AppInputFile from '@/components/ui/inputs/AppInputFile.vue'
 
-import AppButton from '/resources/js/src/components/ui/buttons/AppButton.vue'
-import AppCallout from '/resources/js/src/components/ui/callouts/AppCallout.vue'
+import AppButton from '@/components/ui/buttons/AppButton.vue'
+import AppCallout from '@/components/ui/callouts/AppCallout.vue'
 
-import {useFabricsStore} from '/resources/js/src/stores/FabricsStore.js'
+import { useFabricsStore } from '@/stores/FabricsStore'
 
-import {getFileContent} from '/resources/js/src/app/helpers/helpers_file_reader.js'
-import {isJSON} from '/resources/js/src/app/helpers/helpers_checks.js'
+import { getFileContent } from '@/app/helpers/helpers_file_reader.js'
+import { isJSON } from '@/app/helpers/helpers_checks'
 
 const selectedFile = ref(null)
-const isDataJson = ref(true)                // Проверка на тип файла для вызова Callout
-const opResult = ref(false)                 // Проверка на результат выполнения операции
+const isDataJson   = ref(true)                // Проверка на тип файла для вызова Callout
+const opResult     = ref(false)                 // Проверка на результат выполнения операции
 const opResultText = ref('')                // Сообщение результата операции
 const opResultType = ref('')                // Тип результата операции
 
@@ -80,7 +80,7 @@ const uploadFile = async (buttonId) => {
             // Отправляем в RAW формате и возвращаем результат операции
             // todo сделать проверку на существующие заявки
             const fabricsStore = useFabricsStore()
-            const res = await fabricsStore.uploadFabricsPictures(fileData)
+            const res          = await fabricsStore.uploadFabricsPictures(fileData)
             // const res = await ordersStore.uploadOrders(fileData)
 
             console.log('upload_pictures', res)

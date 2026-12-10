@@ -149,7 +149,7 @@
 import { reactive, ref, onMounted, computed } from 'vue'
 import type { IColorTypes, IFabricMachine, IRenderData } from '@/types'
 
-import { useFabricsStore } from '@/stores/FabricsStore.js'
+import { useFabricsStore } from '@/stores/FabricsStore'
 
 import AppLabelMultilineTSWrapper
     from '@/components/dashboard/manufacture/cells/components/AppLabelMultilineTSWrapper.vue'
@@ -197,7 +197,7 @@ const DEFAULT_TYPE     = 'dark'
 const HEADER_TEXT_SIZE = 'mini'
 const DATA_TEXT_SIZE   = 'mini'
 const HEADER_ALIGN     = 'center'
-// const DATA_ALIGN           = 'left'
+const DATA_ALIGN           = 'left'
 
 const render: IRenderData = reactive({
     id          : {
@@ -269,7 +269,7 @@ const render: IRenderData = reactive({
         header        : ['Изменить', 'статус СМ'],
         width         : 'w-[130px]',
         height        : DEFAULT_HEIGHT,
-        show          : true,
+        show          : false,
         headerType    : () => HEADER_TYPE,
         dataType      : () => DATA_TYPE,
         type          : (fabricMachine) => !fabricMachine.active ? 'success' : 'danger',
@@ -294,7 +294,7 @@ const render: IRenderData = reactive({
         headerTextSize: HEADER_TEXT_SIZE,
         dataTextSize  : DATA_TEXT_SIZE,
         headerAlign   : HEADER_ALIGN,
-        dataAlign     : 'center',
+        dataAlign     : DATA_ALIGN,
         title         : 'Изменить статус стегальной машины',
         placeholder   : '🔍Описание...',
         data          : (fabricMachine) => fabricMachine.description ?? '',

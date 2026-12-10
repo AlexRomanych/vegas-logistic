@@ -328,7 +328,7 @@ import draggable from 'vuedraggable'
 
 import type { IFabric, IFabricExpenseOrder, IRenderData } from '@/types'
 
-import { useFabricsStore } from '@/stores/FabricsStore.js'
+import { useFabricsStore } from '@/stores/FabricsStore'
 
 import { type IMachineKey, FABRIC_MACHINES, FABRIC_TASK_STATUS } from '@/app/constants/fabrics.js'
 

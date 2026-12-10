@@ -281,7 +281,7 @@ import { ref, watch } from 'vue'
 
 import type { IRenderDataItem, IRollExec } from '@/types'
 //@ts-ignore
-import { useFabricsStore } from '@/stores/FabricsStore.js'
+import { useFabricsStore } from '@/stores/FabricsStore'
 
 import {
     FABRIC_ROLL_STATUS_LIST,

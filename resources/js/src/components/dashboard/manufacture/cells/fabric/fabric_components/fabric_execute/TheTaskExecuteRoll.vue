@@ -189,7 +189,7 @@
 
 <script setup>
 import { onUnmounted, ref, watch } from 'vue'
-import { useFabricsStore } from '@/stores/FabricsStore.js'
+import { useFabricsStore } from '@/stores/FabricsStore.ts'
 
 import {
     FABRIC_ROLL_STATUS,

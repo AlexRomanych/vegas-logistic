@@ -1,13 +1,16 @@
+// @ts-nocheck
 // __ Хранилище для заказов
 
 import { defineStore } from 'pinia'
-import { ref, reactive, computed, watch } from 'vue'
+import { ref, reactive } from 'vue'
 
 // import { log } from '@/app/helpers/helpers'
 
 import { FABRIC_MACHINES } from '@/app/constants/fabrics.js'
 
-import { jwtGet, jwtPost, jwtDelete, jwtUpdate, jwtPut, jwtPatch } from '@/app/utils/jwt_api'
+import { jwtGet, jwtPost, jwtDelete, jwtUpdate, jwtPut, jwtPut_, jwtPatch } from '@/app/utils/jwt_api'
+import type { IColorTypes, IFabricMachine } from '@/types'
+import { getFabricMachineKeyById } from '@/app/helpers/manufacture/helpers_fabric'
 // import { openNewTab } from '@/app/helpers/helpers_service'
 
 // import axios from 'axios'
@@ -16,88 +19,88 @@ import { jwtGet, jwtPost, jwtDelete, jwtUpdate, jwtPut, jwtPatch } from '@/app/u
 const DEBUG = true
 
 // __Устанавливаем глобальные переменные
-const API_PREFIX = '/api/v1/'                                           // Префикс API
-const URL_FABRICS = 'fabrics/'                                          // URL для получения списка ПС
-const URL_FABRIC = 'fabric/'                                            // URL для получения ПС
+const API_PREFIX                      = '/api/v1/'                                           // Префикс API
+const URL_FABRICS                     = 'fabrics/'                                          // URL для получения списка ПС
+const URL_FABRIC                      = 'fabric/'                                            // URL для получения ПС
 const URL_FABRICS_BETWEEN_TUNING_TIME = 'fabrics/tuning/time'           // URL для получения времени переналадки между ПС
 
-const URL_FABRICS_MACHINES = 'fabrics/machines/'                        // URL для получения списка Стегальных Машин
-const URL_FABRICS_MACHINE = 'fabrics/machine/'                          // URL для получения Стегальной Машины
+const URL_FABRICS_MACHINES           = 'fabrics/machines/'                        // URL для получения списка Стегальных Машин
+const URL_FABRICS_MACHINE            = 'fabrics/machine/'                          // URL для получения Стегальной Машины
 const URL_FABRICS_MACHINE_SET_ACTIVE = 'fabrics/machine/set/active/'    // URL для переключения активности Стегальной Машины
 
 const URL_FABRICS_UPLOAD = 'fabrics/upload/'                            // URL для загрузки ПС с диска
-const URL_FABRIC_DELETE = 'fabrics/delete/'                             // URL для удаления ПС
+const URL_FABRIC_DELETE  = 'fabrics/delete/'                             // URL для удаления ПС
 
-const URL_FABRICS_PICTURE = 'fabrics/picture/'                          // URL для получения рисунка ПС (/ в конце обязателен!)
+const URL_FABRICS_PICTURE         = 'fabrics/picture/'                          // URL для получения рисунка ПС (/ в конце обязателен!)
 const URL_FABRICS_PICTURE_BY_NAME = 'fabrics/picture-name/'             // URL для получения рисунка ПС по имени (/ в конце обязателен!)
-const URL_FABRICS_PICTURES = 'fabrics/pictures'                         // URL для получения списка рисунков ПС
+const URL_FABRICS_PICTURES        = 'fabrics/pictures'                         // URL для получения списка рисунков ПС
 const URL_FABRICS_PICTURES_UPDATE = 'fabrics/pictures/update/'          // URL для обновления списка рисунков ПС
 const URL_FABRICS_PICTURES_CREATE = 'fabrics/pictures/create/'          // URL для создания нового рисунка ПС
 const URL_FABRICS_PICTURES_UPLOAD = 'fabrics/pictures/upload/'          // URL для загрузки рисунков ПС с диска
 
 const URL_FABRICS_PICTURE_SCHEMAS = 'fabrics/pictures/schemas/'         // URL для получения списка схем рисунков ПС
 
-const URL_FABRICS_ORDERS = 'fabrics/orders/'                            // URL для получения списка заказов для ПС
-const URL_FABRICS_ORDERS_ORDER = 'fabrics/orders/order/save'            // URL для сохранения порядка списка заказов для ПС
-const URL_FABRICS_ORDERS_UPLOAD = 'fabrics/orders/upload/'              // URL для загрузки расхода ПС с диска из отчета 1С СВПМ
-const URL_FABRICS_ORDERS_CLOSE = 'fabrics/orders/close/'                // URL для закрытия заказа
+const URL_FABRICS_ORDERS            = 'fabrics/orders/'                            // URL для получения списка заказов для ПС
+const URL_FABRICS_ORDERS_ORDER      = 'fabrics/orders/order/save'            // URL для сохранения порядка списка заказов для ПС
+const URL_FABRICS_ORDERS_UPLOAD     = 'fabrics/orders/upload/'              // URL для загрузки расхода ПС с диска из отчета 1С СВПМ
+const URL_FABRICS_ORDERS_CLOSE      = 'fabrics/orders/close/'                // URL для закрытия заказа
 const URL_FABRICS_ORDERS_SET_ACTIVE = 'fabrics/orders/set/active/'      // URL для переключения активности заказа
 // const URL_FABRIC_ORDERS_DELETE = 'fabrics/order/delete/'                // URL для удаления заказа
 
-const URL_FABRIC_TASKS = 'fabrics/tasks/'                               // URL для получения списка СЗ для ПС
-const URL_FABRIC_TASKS_LAST_DONE = 'fabrics/tasks/last/done/'           // URL для получения последнего выполненного СЗ
-const URL_FABRIC_TASKS_CREATE = 'fabrics/tasks/create/'                 // URL для получения создания или обновления СЗ для ПС
+const URL_FABRIC_TASKS               = 'fabrics/tasks/'                               // URL для получения списка СЗ для ПС
+const URL_FABRIC_TASKS_LAST_DONE     = 'fabrics/tasks/last/done/'           // URL для получения последнего выполненного СЗ
+const URL_FABRIC_TASKS_CREATE        = 'fabrics/tasks/create/'                 // URL для получения создания или обновления СЗ для ПС
 const URL_FABRIC_TASKS_STATUS_CHANGE = 'fabrics/tasks/status/change/'   // URL для получения создания или обновления СЗ для ПС
 
-const URL_FABRIC_TASKS_CONTEXT = 'fabrics/tasks/context/'               // URL для получения контекста СЗ, созданного ОПП (FabricTaskContext)
-const URL_FABRIC_TASKS_CONTEXT_ROLL_ADD =
-    'fabrics/tasks/context/add/roll'                                    // URL для создания рулона контекста СЗ, созданного ОПП (FabricTaskContext)
-const URL_FABRIC_TASKS_CONTEXT_DELETE = 'fabrics/tasks/context/delete/' // URL для удаления рулона из СЗ, созданного ОПП (FabricTaskContext)
+const URL_FABRIC_TASKS_CONTEXT                = 'fabrics/tasks/context/'               // URL для получения контекста СЗ, созданного ОПП (FabricTaskContext)
+const URL_FABRIC_TASKS_CONTEXT_ROLL_ADD       =
+          'fabrics/tasks/context/add/roll'                                    // URL для создания рулона контекста СЗ, созданного ОПП (FabricTaskContext)
+const URL_FABRIC_TASKS_CONTEXT_DELETE         = 'fabrics/tasks/context/delete/' // URL для удаления рулона из СЗ, созданного ОПП (FabricTaskContext)
 const URL_FABRIC_TASKS_CONTEXT_EXPENSE_CREATE =
-    'fabrics/tasks/context/expense/create/'                             // URL для создания СЗ, для ОПП (FabricTaskContext)
-const URL_FABRIC_TASKS_CONTEXT_GET_NOT_DONE =
-    'fabrics/tasks/context/not-done/'                                   // URL для получения СЗ, созданного ОПП (FabricTaskContext), где статус СЗ у FabricTask - не "Выполнен"
-const URL_FABRIC_TASKS_CONTEXT_CHANGE_ORDER =
-    'fabrics/tasks/context/change-order/'                               // URL для изменения порядка СЗ, созданного ОПП (FabricTaskContext)
-const URL_FABRIC_TASKS_CONTEXT_OPTIMIZE =
-    'fabrics/tasks/context/optimize'                                    // URL для оптимизации порядка СЗ, созданного ОПП (FabricTaskContext)
+          'fabrics/tasks/context/expense/create/'                             // URL для создания СЗ, для ОПП (FabricTaskContext)
+const URL_FABRIC_TASKS_CONTEXT_GET_NOT_DONE   =
+          'fabrics/tasks/context/not-done/'                                   // URL для получения СЗ, созданного ОПП (FabricTaskContext), где статус СЗ у FabricTask - не "Выполнен"
+const URL_FABRIC_TASKS_CONTEXT_CHANGE_ORDER   =
+          'fabrics/tasks/context/change-order/'                               // URL для изменения порядка СЗ, созданного ОПП (FabricTaskContext)
+const URL_FABRIC_TASKS_CONTEXT_OPTIMIZE       =
+          'fabrics/tasks/context/optimize'                                    // URL для оптимизации порядка СЗ, созданного ОПП (FabricTaskContext)
 
 
 const URL_FABRIC_TASKS_WORKERS_UPDATE = 'fabrics/tasks/workers/update/' // URL для обновления списка сотрудников на СЗ
 
-const URL_FABRIC_TASKS_EXECUTING = 'fabrics/tasks/executing/'           // URL для получения списка выполняемых СЗ
+const URL_FABRIC_TASKS_EXECUTING      = 'fabrics/tasks/executing/'           // URL для получения списка выполняемых СЗ
 const URL_FABRIC_TASKS_NOT_DONE_TASKS = 'fabrics/tasks/not-done/'       // URL для получения списка невыполненных СЗ'
-const URL_FABRIC_TASKS_CLOSE = 'fabrics/tasks/close/'                   // URL для закрытия СЗ
+const URL_FABRIC_TASKS_CLOSE          = 'fabrics/tasks/close/'                   // URL для закрытия СЗ
 
 const URL_FABRIC_TASKS_EXECUTE_ROLL_UPDATE =
-    'fabrics/tasks/execute/roll/update/'                                // URL для обновления выполняемого рулона (FabricTaskContext)
-const URL_FABRIC_TASKS_EXECUTE_ROLL_ADD =
-    'fabrics/tasks/execute/roll/add/'                                   // URL для добавления нового выполняемого рулона
+          'fabrics/tasks/execute/roll/update/'                                // URL для обновления выполняемого рулона (FabricTaskContext)
+const URL_FABRIC_TASKS_EXECUTE_ROLL_ADD    =
+          'fabrics/tasks/execute/roll/add/'                                   // URL для добавления нового выполняемого рулона
 
 const URL_FABRIC_TASKS_EXECUTE_ROLL_SET_REGISTERED =
-    'fabrics/tasks/execute/roll/registered/'                            // URL для регистрации рулона в 1С
-const URL_FABRIC_TASKS_EXECUTE_ROLL_SET_MOVED =
-    'fabrics/tasks/execute/roll/moved/'                                 // URL для перемещения рулона на закрой
-const URL_FABRIC_TASKS_EXECUTE_SAVE_ROLLS_ORDER =
-    'fabrics/tasks/execute/save/rolls/order/'                           // URL для изменения порядка выполняемых рулонов в СЗ
-const URL_FABRIC_TASKS_ROLL_UPDATE_COMMENT =
-    '/fabrics/tasks/roll/update/comment/'                               // URL для обновления комментария к рулону
-const URL_FABRIC_TASKS_EXECUTE_ROLL_LAST =
-    '/fabrics/tasks/execute/roll/last'                                  // URL для получения последнего выполненого рулона предыдущего СЗ
+          'fabrics/tasks/execute/roll/registered/'                            // URL для регистрации рулона в 1С
+const URL_FABRIC_TASKS_EXECUTE_ROLL_SET_MOVED      =
+          'fabrics/tasks/execute/roll/moved/'                                 // URL для перемещения рулона на закрой
+const URL_FABRIC_TASKS_EXECUTE_SAVE_ROLLS_ORDER    =
+          'fabrics/tasks/execute/save/rolls/order/'                           // URL для изменения порядка выполняемых рулонов в СЗ
+const URL_FABRIC_TASKS_ROLL_UPDATE_COMMENT         =
+          '/fabrics/tasks/roll/update/comment/'                               // URL для обновления комментария к рулону
+const URL_FABRIC_TASKS_EXECUTE_ROLL_LAST           =
+          '/fabrics/tasks/execute/roll/last'                                  // URL для получения последнего выполненого рулона предыдущего СЗ
 
 
-const URL_FABRIC_TASKS_ROLLS_GET_DONE = 'fabrics/tasks/rolls/done/'     // URL для получения всех выполненных рулонов
+const URL_FABRIC_TASKS_ROLLS_GET_DONE             = 'fabrics/tasks/rolls/done/'     // URL для получения всех выполненных рулонов
 const URL_FABRIC_TASKS_ROLLS_GET_NOT_MOVED_TO_CUT =
-    'fabrics/tasks/rolls/done/'                                         // URL для получения всех выполненных рулонов
+          'fabrics/tasks/rolls/done/'                                         // URL для получения всех выполненных рулонов
 
 const URL_FABRIC_TEAM_NUMBER = 'fabrics/tasks/team/number/'             // URL для получения номера смены
 
-const URL_FABRIC_BUFFER_UPDATE = 'fabrics/buffer/update/'               // URL для обновления буфера ПС
-const URL_FABRIC_AVERAGE_LENGTH_GET = 'fabric/average/length/'          // URL для получения среднего метража ткани ПС
+const URL_FABRIC_BUFFER_UPDATE        = 'fabrics/buffer/update/'               // URL для обновления буфера ПС
+const URL_FABRIC_AVERAGE_LENGTH_GET   = 'fabric/average/length/'          // URL для получения среднего метража ткани ПС
 const URL_FABRIC_PICTURES_TUNING_TIME =
-    'fabrics/pictures/tuning/time/'                                     // URL для получения времени переналадки рисунков ПС
-const URL_FABRIC_PICTURE_TUNING_TIME =
-    'fabrics/pic/tuning/time'                                           // URL для получения времени переналадки между рисунками ПС
+          'fabrics/pictures/tuning/time/'                                     // URL для получения времени переналадки рисунков ПС
+const URL_FABRIC_PICTURE_TUNING_TIME  =
+          'fabrics/pic/tuning/time'                                           // URL для получения времени переналадки между рисунками ПС
 
 const URL_FABRIC_TASK_COMMENT_UPDATE = 'fabrics/tasks/comment/update/'  // URL для обновления комментария к СЗ на данной СМ
 
@@ -108,8 +111,8 @@ export const useFabricsStore = defineStore('fabrics', () => {
 
 
     // attract: Список ПС, которые получили к отображению
-    let fabricsCashe = []
-    let fabricsMemory = []
+    let fabricsCashe            = []
+    let fabricsMemory           = []
     // const ordersShowTest = ref('123')
     const fabricsCasheIsChanged = ref(false)
 
@@ -118,6 +121,10 @@ export const useFabricsStore = defineStore('fabrics', () => {
 
     // __ Маячок выбора режима доступности ПС - Основные или Все доступные
     const globalFabricsMode = ref(true)    // Начальное значение - основные
+
+    // __ Стегальные Машины
+    let fabricMachinesCache: IFabricMachine[] = []
+
 
     // attract: Массив с трудозатратами по СЗ
     /*
@@ -142,22 +149,34 @@ export const useFabricsStore = defineStore('fabrics', () => {
     /**
      * @type {IGlobalProductivity}
      */
-    const globalTaskProductivity = reactive({
-        [FABRIC_MACHINES.AMERICAN.TITLE]: [],
-        [FABRIC_MACHINES.GERMAN.TITLE]: [],
-        [FABRIC_MACHINES.CHINA.TITLE]: [],
-        [FABRIC_MACHINES.KOREAN.TITLE]: [],
-    })
+    const globalTaskProductivity = reactive({})
+
+    // const globalTaskProductivity = reactive({
+    //     [FABRIC_MACHINES.AMERICAN.TITLE]: [],
+    //     [FABRIC_MACHINES.GERMAN.TITLE]  : [],
+    //     [FABRIC_MACHINES.CHINA.TITLE]   : [],
+    //     [FABRIC_MACHINES.KOREAN.TITLE]  : [],
+    // })
 
 
-    // console.log(globalTaskProductivity)
-
-    // attract: Сброс глобального массива трудозатрат СЗ
+    // __ Сброс глобального массива трудозатрат СЗ
     const clearTaskGlobalProductivity = () => {
-        globalTaskProductivity[FABRIC_MACHINES.AMERICAN.TITLE] = []
-        globalTaskProductivity[FABRIC_MACHINES.GERMAN.TITLE] = []
-        globalTaskProductivity[FABRIC_MACHINES.CHINA.TITLE] = []
-        globalTaskProductivity[FABRIC_MACHINES.KOREAN.TITLE] = []
+
+        // __ Формируем динамические преременные, которые зависят от кол-ва СМ
+        const taskProductivity = fabricMachinesCache.reduce((acc, machine) => {
+            acc[getFabricMachineKeyById(machine.id)] = []
+            return acc
+        }, {})
+
+        for (const key of Object.keys(globalTaskProductivity) as ITabKey[]) {
+            delete globalTaskProductivity[key]
+        }
+        Object.assign(globalTaskProductivity, taskProductivity)
+
+        // globalTaskProductivity[FABRIC_MACHINES.AMERICAN.TITLE] = []
+        // globalTaskProductivity[FABRIC_MACHINES.GERMAN.TITLE]   = []
+        // globalTaskProductivity[FABRIC_MACHINES.CHINA.TITLE]    = []
+        // globalTaskProductivity[FABRIC_MACHINES.KOREAN.TITLE]   = []
     }
 
     // info: Блок для обмена информацией между модулями с элементами управления СЗ и самим данными по СЗ
@@ -165,9 +184,9 @@ export const useFabricsStore = defineStore('fabrics', () => {
     // attract: Массив с активными рулонами на каждой стегальной машине
     const globalActiveRolls = reactive({
         [FABRIC_MACHINES.AMERICAN.TITLE]: null,
-        [FABRIC_MACHINES.GERMAN.TITLE]: null,
-        [FABRIC_MACHINES.CHINA.TITLE]: null,
-        [FABRIC_MACHINES.KOREAN.TITLE]: null,
+        [FABRIC_MACHINES.GERMAN.TITLE]  : null,
+        [FABRIC_MACHINES.CHINA.TITLE]   : null,
+        [FABRIC_MACHINES.KOREAN.TITLE]  : null,
     })
 
 
@@ -190,29 +209,29 @@ export const useFabricsStore = defineStore('fabrics', () => {
     const globalExecuteMarkRollRolling = ref(false)
 
     // attract: Переменная-флаг нажатия кнопки "Невыполнено"
-    const globalExecuteMarkRollFalse = ref(false)               // маяк кнопки
+    const globalExecuteMarkRollFalse       = ref(false)               // маяк кнопки
     const globalExecuteMarkRollFalseReason = ref('')            // причина невыполненного рулона
 
     // attract: Переменная-флаг нажатия кнопки "Отменено"
-    const globalExecuteMarkRollCancel = ref(false)              // маяк кнопки
+    const globalExecuteMarkRollCancel       = ref(false)              // маяк кнопки
     const globalExecuteMarkRollCancelReason = ref('')           // причина отмененного рулона
 
     // attract: Переменная-флаг нажатия кнопки "Добавить рулон"
-    const globalExecuteRollAdd = ref(false)                     // маяк кнопки
+    const globalExecuteRollAdd       = ref(false)                     // маяк кнопки
     const globalExecuteRollAddReason = ref('')                  // причина добавленного рулона
-    const globalExecuteRollAddData = ref(0)                     // объект добавленного рулона
+    const globalExecuteRollAddData   = ref(0)                     // объект добавленного рулона
 
     // attract: Переменная-флаг нажатия кнопки "Изменить метраж ткани" рулона
-    const globalExecuteRollChangeTextile = ref(false)
+    const globalExecuteRollChangeTextile       = ref(false)
     const globalExecuteRollChangeTextileLength = ref(0)         // новая длина рулона
 
     // attract: Переменная-флаг нажатия кнопки "Изменить комментарий" рулона
-    const globalExecuteRollChangeDescription = ref(false)
+    const globalExecuteRollChangeDescription     = ref(false)
     const globalExecuteRollChangeDescriptionText = ref('')      // текст комментария
 
     // attract: Переменная для хранения данных для select для учета ответственного за стегание рулона
-    const globalSelectWorkers = ref({})                   // для отображения рабочих в самом выполняемом рулоне
-    const globalSelectWorkerId = ref(0)                         // для записи id ответственного
+    const globalSelectWorkers    = ref({})                   // для отображения рабочих в самом выполняемом рулоне
+    const globalSelectWorkerId   = ref(0)                         // для записи id ответственного
     const globalSelectWorkerFlag = ref(false)                   // маяк селекта
 
     // attract: Переменная-флаг, которая определяет, были ли изменения в календаре СЗ
@@ -222,7 +241,7 @@ export const useFabricsStore = defineStore('fabrics', () => {
     const globalOrderManageChangeFlag = ref(false)
 
     // attract: Переменная-флаг, которая определяет, были ли изменения в порядке СЗ на этапе выполнения
-    const globalOrderExecuteChangeFlag = ref(false)
+    const globalOrderExecuteChangeFlag   = ref(false)
     const globalOrderExecuteChangeReason = ref('')              // причина изменения порядка
 
     // __ Переменная-флаг, которая определяет, загружается ли контекст в моменте
@@ -251,7 +270,7 @@ export const useFabricsStore = defineStore('fabrics', () => {
      */
     const getFabrics = async (active = null) => {
 
-        const result = await jwtGet(URL_FABRICS, {active})
+        const result       = await jwtGet(URL_FABRICS, { active })
         fabricsCashe.value = result.fabrics             // кэшируем
         // console.log('store', result)
 
@@ -276,7 +295,7 @@ export const useFabricsStore = defineStore('fabrics', () => {
 
     // Attract: Создание ПС
     const createFabric = async (fabric) => {
-        const result = await jwtPost(URL_FABRIC, {data: fabric})
+        const result = await jwtPost(URL_FABRIC, { data: fabric })
         console.log('store: createFabric: ', result)
         fabricsCashe = []
         return result
@@ -296,7 +315,7 @@ export const useFabricsStore = defineStore('fabrics', () => {
         }
 
         const response = await jwtPost(URL_FABRICS_UPLOAD, fileData, headers)
-        const result = await response
+        const result   = await response
 
         // openNewTab(result)
 
@@ -311,7 +330,7 @@ export const useFabricsStore = defineStore('fabrics', () => {
             return
         }
 
-        const result = await jwtDelete(URL_FABRIC, {id: delFabricId})
+        const result = await jwtDelete(URL_FABRIC, { id: delFabricId })
         fabricsCashe = []
         return result
         // console.log(result)
@@ -332,7 +351,7 @@ export const useFabricsStore = defineStore('fabrics', () => {
         }
 
         const response = await jwtPost(URL_FABRICS_PICTURES_UPLOAD, fileData, headers)
-        const result = await response
+        const result   = await response
 
         // openNewTab(result)
 
@@ -378,7 +397,7 @@ export const useFabricsStore = defineStore('fabrics', () => {
 
     // __ Создание Рисунка ПС
     const createFabricPicture = async (fabricPicture) => {
-        const result = await jwtPost(URL_FABRICS_PICTURES_CREATE, {data: fabricPicture})
+        const result = await jwtPost(URL_FABRICS_PICTURES_CREATE, { data: fabricPicture })
         console.log('store: createFabricPicture: ', result)
         return result.data
     }
@@ -392,26 +411,103 @@ export const useFabricsStore = defineStore('fabrics', () => {
     }
 
 
-    // Attract: Получаем с API список Стегальных машин
+    // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+    // !!! ---              Стегальные Машины                      !!!
+    // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+    // __ Получаем с API список Стегальных машин
     const getFabricsMachines = async () => {
-        const result = await jwtGet(URL_FABRICS_MACHINES)
-        return result.machines
+        if (fabricMachinesCache.length === 0) {
+            const result        = await jwtGet(URL_FABRICS_MACHINES)
+            fabricMachinesCache = result.machines
+        }
+
+        fabricMachinesCache = fabricMachinesCache.map(machine => {
+            let machineType: IColorTypes
+            switch (machine.id) {
+                case 0:
+                    machineType = FABRIC_MACHINES.UNKNOWN.TYPE
+                    break
+                case 1:
+                    machineType = FABRIC_MACHINES.AMERICAN.TYPE
+                    break
+                case 2:
+                    machineType = FABRIC_MACHINES.GERMAN.TYPE
+                    break
+                case 3:
+                    machineType = FABRIC_MACHINES.CHINA.TYPE
+                    break
+                case 4:
+                    machineType = FABRIC_MACHINES.KOREAN.TYPE
+                    break
+                default:
+                    machineType = 'dark'
+            }
+
+            return {
+                ...machine,
+                machine: {
+                    ID    : machine.id,
+                    TITLE : getFabricMachineKeyById(machine.id),
+                    NAME  : machine.short_name,
+                    ORIGIN: machine.name,
+                    INDEX : machine.name,
+                    TYPE  : machineType,
+                },
+            }
+        })
+
+        if (fabricMachinesCache.length === 0) {
+            if (DEBUG) console.log('FabricsStore: getFabricsMachines: ', fabricMachinesCache)
+
+            // __ Формируем динамические преременные, которые зависят от кол-ва СМ
+            const taskProductivity = fabricMachinesCache.reduce((acc, machine) => {
+                acc[getFabricMachineKeyById(machine.id)] = []
+                return acc
+            }, {})
+
+            Object.assign(globalTaskProductivity, taskProductivity)
+
+
+        } else {
+            if (DEBUG) console.log('FabricsStore: getFabricsMachines (cache): ', fabricMachinesCache)
+        }
+
+        return fabricMachinesCache
+            .filter(machine => machine.id !== 0)
+            .sort((a, b) => a.id - b.id) // сортируем по id, без id == 0
     }
 
-    // Attract: Получаем с API Стегальную машину по id
-    const getFabricsMachineById = async (id) => {
+    // __ Получаем с API Стегальную машину по id
+    const getFabricsMachineById = async (id: number) => {
         const result = await jwtGet(URL_FABRICS_MACHINE + id)
+        if (DEBUG) console.log('FabricsStore: getFabricsMachineById: ', result)
         return result.machine
     }
 
     // __ Меняем статус стегальной машины по id
-    const setFabricsMachineStatusById = async (id, active) => {
-        const result = await jwtPatch(URL_FABRICS_MACHINE_SET_ACTIVE, {id, active})
-        console.log('FabricsStore: setFabricsMachineStatusById: ', result)
+    const setFabricsMachineStatusById = async (id: number, active: boolean) => {
+        const result = await jwtPatch(URL_FABRICS_MACHINE_SET_ACTIVE, { id, active })
+        if (DEBUG) console.log('FabricsStore: setFabricsMachineStatusById: ', result)
         return result
     }
 
-    // Attract: Загрузка расхода ПС на сервер из отчета 1С - СВПМ
+    //  __ Создаем Стегальную Машину
+    const createFabricMachine = async (fabricMachine: IFabricMachine) => {
+        const result = await jwtPost(URL_FABRICS_MACHINE, fabricMachine)
+        if (DEBUG) console.log('FabricsStore: createFabricMachine: ', result)
+        return result
+    }
+
+    //  __ Обновляем Стегальную Машину
+    const updateFabricMachine = async (fabricMachine: IFabricMachine) => {
+        const result = await jwtPut_(URL_FABRICS_MACHINE, fabricMachine)
+        if (DEBUG) console.log('FabricsStore: updateFabricMachine: ', result)
+        return result
+    }
+
+
+    // __ Загрузка расхода ПС на сервер из отчета 1С - СВПМ
     // fileData - данные файла, отправляем в RAW формате
     const uploadFabricsOrders = async (fileData) => {
 
@@ -425,7 +521,7 @@ export const useFabricsStore = defineStore('fabrics', () => {
         }
 
         const response = await jwtPost(URL_FABRICS_ORDERS_UPLOAD, fileData, headers)
-        const result = await response
+        const result   = await response
 
         // openNewTab(result)
 
@@ -452,21 +548,21 @@ export const useFabricsStore = defineStore('fabrics', () => {
 
     // attract: Создание СЗ
     const createFabricTask = async (task) => {
-        const result = await jwtPut(URL_FABRIC_TASKS_CREATE, {data: task})
+        const result = await jwtPut(URL_FABRIC_TASKS_CREATE, { data: task })
         console.log('store', result)
         return result
     }
 
     // attract: Изменение статуса СЗ (именно для конкретной СМ)
     const changeFabricTaskStatus = async (task) => {
-        const result = await jwtPatch(URL_FABRIC_TASKS_STATUS_CHANGE, {data: task})
+        const result = await jwtPatch(URL_FABRIC_TASKS_STATUS_CHANGE, { data: task })
         console.log('store', result)
         return result
     }
 
     // attract: Изменение статуса СЗ (для всех СМ - для дня)
     const changeFabricTaskDateStatus = async (task) => {
-        const result = await jwtPatch(URL_FABRIC_TASKS_STATUS_CHANGE, {data: task})
+        const result = await jwtPatch(URL_FABRIC_TASKS_STATUS_CHANGE, { data: task })
         console.log('store', result)
         return result
     }
@@ -477,7 +573,7 @@ export const useFabricsStore = defineStore('fabrics', () => {
             return
         }
 
-        const result = await jwtDelete(URL_FABRIC_TASKS_CONTEXT_DELETE, {id: fabricTaskContextId})
+        const result = await jwtDelete(URL_FABRIC_TASKS_CONTEXT_DELETE, { id: fabricTaskContextId })
         console.log('store', result)
         return result
         // console.log(result)
@@ -494,7 +590,7 @@ export const useFabricsStore = defineStore('fabrics', () => {
 
     // attract: Создание СЗ из расхода ПС для ОПП (FabricTaskContext)
     const createContextExpense = async (taskContextData) => {
-        const result = await jwtPut(URL_FABRIC_TASKS_CONTEXT_EXPENSE_CREATE, {data: taskContextData})
+        const result = await jwtPut(URL_FABRIC_TASKS_CONTEXT_EXPENSE_CREATE, { data: taskContextData })
         console.log('store: createContextExpense:', result)
         return result.data
         // console.log(result)
@@ -503,7 +599,7 @@ export const useFabricsStore = defineStore('fabrics', () => {
     // __ Меняем порядок СЗ, созданного ОПП (FabricTaskContext)
     const changeContextOrder = async (taskId, machineId, contextData) => {
         const result = await jwtPut(URL_FABRIC_TASKS_CONTEXT_CHANGE_ORDER, {
-            task: taskId,
+            task   : taskId,
             machine: machineId,
             context: contextData
         })
@@ -513,7 +609,7 @@ export const useFabricsStore = defineStore('fabrics', () => {
 
     // __ Получаем контекст СЗ, созданного ОПП (FabricTaskContext)
     const getOrderContext = async (taskId, machineId) => {
-        const result = await jwtGet(URL_FABRIC_TASKS_CONTEXT, {task: taskId, machine: machineId})
+        const result = await jwtGet(URL_FABRIC_TASKS_CONTEXT, { task: taskId, machine: machineId })
         console.log('getOrderContext: ', result)
         return result.data
     }
@@ -521,9 +617,9 @@ export const useFabricsStore = defineStore('fabrics', () => {
     // __ Создаем рулон контекста СЗ, созданного ОПП (FabricTaskContext)
     const addOrderContextRoll = async (taskId, machineId, contextRoll) => {
         const result = await jwtPost(URL_FABRIC_TASKS_CONTEXT_ROLL_ADD, {
-            task: taskId,
+            task   : taskId,
             machine: machineId,
-            roll: contextRoll
+            roll   : contextRoll
         })
         console.log('addOrderContextRoll: ', result)
         return result.data
@@ -532,7 +628,7 @@ export const useFabricsStore = defineStore('fabrics', () => {
 
     // __ Оптимизируем контекст СЗ, созданного ОПП (FabricTaskContext)
     // __ static - статистика выполнения операции
-    const optimizeOrderContext = async (taskId, machineId, statistic = false) => {
+    const optimizeOrderContext = async (taskId: number, machineId: number, statistic = false) => {
         const addStatistic = statistic ? 1 : 0
         console.log(`${URL_FABRIC_TASKS_CONTEXT_OPTIMIZE}/${taskId}/${machineId}/${addStatistic}`)
         const result = await jwtGet(`${URL_FABRIC_TASKS_CONTEXT_OPTIMIZE}/${taskId}/${machineId}/${addStatistic}`)
@@ -542,7 +638,7 @@ export const useFabricsStore = defineStore('fabrics', () => {
 
     // attract: Получаем с API номер смены по дате
     const getFabricTeamNumberByDate = async (date = null) => {
-        const result = await jwtGet(URL_FABRIC_TEAM_NUMBER, {date})
+        const result = await jwtGet(URL_FABRIC_TEAM_NUMBER, { date })
         // console.log('store', result)
         return result.data                                  // все возвращается через Resource с ключем data
     }
@@ -552,7 +648,7 @@ export const useFabricsStore = defineStore('fabrics', () => {
         // if (rollId === null) return
         // console.log('st_at', rollData.start_at.toISOString())
         // rollData.start_at = rollData.start_at.toLocaleString()
-        const result = await jwtPut(URL_FABRIC_TASKS_EXECUTE_ROLL_UPDATE, {data: rollData})
+        const result = await jwtPut(URL_FABRIC_TASKS_EXECUTE_ROLL_UPDATE, { data: rollData })
         console.log('store', result)
         return result.data                                  // все возвращается через Resource с ключем data
     }
@@ -560,7 +656,7 @@ export const useFabricsStore = defineStore('fabrics', () => {
 
     // attract: Добавление нового выполняемого рулона
     const addExecuteRoll = async (rollData) => {
-        const result = await jwtPost(URL_FABRIC_TASKS_EXECUTE_ROLL_ADD, {data: rollData})
+        const result = await jwtPost(URL_FABRIC_TASKS_EXECUTE_ROLL_ADD, { data: rollData })
         console.log('store: addExecuteRoll: ', result)
         return result.data                                  // все возвращается через Resource с ключем data
     }
@@ -574,7 +670,7 @@ export const useFabricsStore = defineStore('fabrics', () => {
         //         rolls: rollsExec
         //     })
 
-        const result = await jwtPost(URL_FABRIC_TASKS_EXECUTE_SAVE_ROLLS_ORDER, {rolls: rollsExec, reason})
+        const result = await jwtPost(URL_FABRIC_TASKS_EXECUTE_SAVE_ROLLS_ORDER, { rolls: rollsExec, reason })
 
         console.log('store: saveExecuteRollsOrder: ', result)
         return result.data                                  // все возвращается через Resource с ключем data
@@ -584,7 +680,7 @@ export const useFabricsStore = defineStore('fabrics', () => {
     // attract: Обновление списка сотрудников для дня СЗ
     const updateFabricTaskWorkers = async (taskId = 0, workerIds = []) => {
         console.log('debug: ', taskId, workerIds)
-        const result = await jwtPut(URL_FABRIC_TASKS_WORKERS_UPDATE, {data: {task: taskId, workers: workerIds}})
+        const result = await jwtPut(URL_FABRIC_TASKS_WORKERS_UPDATE, { data: { task: taskId, workers: workerIds } })
         console.log('store: workers: ', result)
         return result.data                                  // все возвращается через Resource с ключем data
     }
@@ -594,7 +690,7 @@ export const useFabricsStore = defineStore('fabrics', () => {
     // Descr: Если date = '', получаем список до текущей даты
     // Descr: Если date = '05.05.2025', получаем список до даты '05.05.2025'
     const getFabricExecutingTasks = async (date = null) => {
-        const result = await jwtGet(URL_FABRIC_TASKS_EXECUTING, {date})
+        const result = await jwtGet(URL_FABRIC_TASKS_EXECUTING, { date })
         console.log('store: executing: ', result)
         return result.data                                  // все возвращается через Resource с ключем data
     }
@@ -604,14 +700,14 @@ export const useFabricsStore = defineStore('fabrics', () => {
     // Descr: Если date = '', получаем список до текущей даты
     // Descr: Если date = '05.05.2025', получаем список до даты '05.05.2025'
     const getFabricNotDoneTasks = async (date = null) => {
-        const result = await jwtGet(URL_FABRIC_TASKS_NOT_DONE_TASKS, {date})
+        const result = await jwtGet(URL_FABRIC_TASKS_NOT_DONE_TASKS, { date })
         console.log('store: not-done: ', result)
         return result.data                                  // все возвращается через Resource с ключем data
     }
 
     // Attract: Закрываем СЗ по дате
     const closeFabricTasks = async (date = null) => {
-        const result = await jwtGet(URL_FABRIC_TASKS_CLOSE, {date})
+        const result = await jwtGet(URL_FABRIC_TASKS_CLOSE, { date })
         console.log('store: task-close: ', result)
         return result.data                                  // все возвращается через Resource с ключем data
     }
@@ -625,7 +721,7 @@ export const useFabricsStore = defineStore('fabrics', () => {
 
     // __ Получаем с API список заказов ПС (расход ПС)
     const saveFabricsOrdersOrder = async (ordersOrder) => {
-        const result = await jwtPost(URL_FABRICS_ORDERS_ORDER, {order: ordersOrder})
+        const result = await jwtPost(URL_FABRICS_ORDERS_ORDER, { order: ordersOrder })
         console.log('store: saveFabricsOrdersOrder: ', result)
         return result.data
     }
@@ -633,14 +729,14 @@ export const useFabricsStore = defineStore('fabrics', () => {
 
     // Attract: Меняем статус заказа с расходом ПС для отображения в расчетах
     const setFabricOrderActive = async (id = 0, active = true) => {
-        const result = await jwtPatch(URL_FABRICS_ORDERS_SET_ACTIVE, {id, active})
+        const result = await jwtPatch(URL_FABRICS_ORDERS_SET_ACTIVE, { id, active })
         console.log('store: toggle-active-fabric-order: ', result)
         return result.data
     }
 
     // Attract: Закрываем заказ с расходом ПС
     const closeFabricOrder = async (id = 0) => {
-        const result = await jwtPatch(URL_FABRICS_ORDERS_CLOSE, {id})
+        const result = await jwtPatch(URL_FABRICS_ORDERS_CLOSE, { id })
         console.log('store: close-fabric-order: ', result)
         return result.data
     }
@@ -655,7 +751,7 @@ export const useFabricsStore = defineStore('fabrics', () => {
 
     // Attract: Изменить статус регистрации рулона в 1С
     const setRollRegisteredStatus = async (id = 0, status = 0) => {
-        const result = await jwtPatch(URL_FABRIC_TASKS_EXECUTE_ROLL_SET_REGISTERED, {id, status})
+        const result = await jwtPatch(URL_FABRIC_TASKS_EXECUTE_ROLL_SET_REGISTERED, { id, status })
         console.log('store: set-roll-registered-status: ', result)
         return result.data
     }
@@ -663,7 +759,7 @@ export const useFabricsStore = defineStore('fabrics', () => {
 
     // __ Обновить комментарий к рулону
     const updateRollComment = async (id = 0, comment = '') => {
-        const result = await jwtPatch(URL_FABRIC_TASKS_ROLL_UPDATE_COMMENT, {id, comment})
+        const result = await jwtPatch(URL_FABRIC_TASKS_ROLL_UPDATE_COMMENT, { id, comment })
         console.log('store: updateRollComment: ', result)
         return result.data
     }
@@ -671,7 +767,7 @@ export const useFabricsStore = defineStore('fabrics', () => {
 
     // Attract: Изменить статус перемещения рулона на закрой
     const setRollMovedStatus = async (id = 0, status = 0) => {
-        const result = await jwtPatch(URL_FABRIC_TASKS_EXECUTE_ROLL_SET_MOVED, {id, status})
+        const result = await jwtPatch(URL_FABRIC_TASKS_EXECUTE_ROLL_SET_MOVED, { id, status })
         console.log('store: set-roll-moved-status: ', result)
         return result.data
     }
@@ -686,7 +782,7 @@ export const useFabricsStore = defineStore('fabrics', () => {
 
     // __ Получаем среднюю длину рулона по ПС
     const getFabricsAverageLength = async (id, periodLength = 1 /*in months*/) => {
-        const result = await jwtGet(URL_FABRIC_AVERAGE_LENGTH_GET, {id, period: periodLength})
+        const result = await jwtGet(URL_FABRIC_AVERAGE_LENGTH_GET, { id, period: periodLength })
         console.log('store: getFabricsAverageLength: ', result)
         return result.data
     }
@@ -700,14 +796,14 @@ export const useFabricsStore = defineStore('fabrics', () => {
 
     // __ Сохраняем время переналадки рисунков
     const setFabricsPicturesTuningTime = async (from, to, time) => {
-        const result = await jwtPost(URL_FABRIC_PICTURES_TUNING_TIME, {from, to, time})
+        const result = await jwtPost(URL_FABRIC_PICTURES_TUNING_TIME, { from, to, time })
         console.log('store: setFabricsPicturesTuningTime: ', result)
         return result.data
     }
 
     // __ Удаляем время переналадки рисунков
     const deleteFabricsPicturesTuningTime = async (from, to) => {
-        const result = await jwtDelete(URL_FABRIC_PICTURES_TUNING_TIME, {from, to})
+        const result = await jwtDelete(URL_FABRIC_PICTURES_TUNING_TIME, { from, to })
         console.log('store: deleteFabricsPicturesTuningTime: ', result)
         return result.data
     }
@@ -738,7 +834,7 @@ export const useFabricsStore = defineStore('fabrics', () => {
     // __ Меняем комментарий к СЗ на данной СМ
     const updateTaskComment = async (taskId, machineId, description = '') => {
         const result = await jwtPatch(URL_FABRIC_TASK_COMMENT_UPDATE, {
-            task: taskId,
+            task   : taskId,
             machine: machineId,
             description
         })
@@ -793,12 +889,17 @@ export const useFabricsStore = defineStore('fabrics', () => {
         getFabricPictures,
         getFabricPictureById,
         getFabricPictureByName,
+
         uploadFabricsPictures,
         updateFabricPicture,
         createFabricPicture,
+
         getFabricsMachines,
         getFabricsMachineById,
         setFabricsMachineStatusById,
+        createFabricMachine,
+        updateFabricMachine,
+
         uploadFabricsOrders,
         getTasksByPeriod,
         getLastDoneFabricTask,

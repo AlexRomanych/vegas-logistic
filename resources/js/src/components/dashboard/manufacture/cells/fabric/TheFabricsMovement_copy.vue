@@ -315,18 +315,18 @@
 
 import {reactive, ref} from 'vue'
 
-import {useFabricsStore} from '/resources/js/src/stores/FabricsStore.js'
+import {useFabricsStore} from '@/stores/FabricsStore'
 
-import {FABRIC_ROLL_STATUS} from '/resources/js/src/app/constants/fabrics.js'
+import {FABRIC_ROLL_STATUS} from '@/app/constants/fabrics.js'
 
-import {getFormatFIO} from '/resources/js/src/app/helpers/workers/helpers_workers.js'
-import {getTypeByRollStatus} from '/resources/js/src/app/helpers/manufacture/helpers_fabric.js'
-import {formatDateAndTimeInShortFormat} from '/resources/js/src/app/helpers/helpers_date.js'
+import {getFormatFIO} from '@/app/helpers/workers/helpers_workers.js'
+import {getTypeByRollStatus} from '@/app/helpers/manufacture/helpers_fabric.js'
+import {formatDateAndTimeInShortFormat} from '@/app/helpers/helpers_date.js'
 
-import AppLabel from '/resources/js/src/components/ui/labels/AppLabel.vue'
-import AppLabelMultiLine from '/resources/js/src/components/ui/labels/AppLabelMultiLine.vue'
-import AppModalAsyncMultiLine from '/resources/js/src/components/ui/modals/AppModalAsyncMultiline.vue'
-import AppCallout from '/resources/js/src/components/ui/callouts/AppCallout.vue'
+import AppLabel from '@/components/ui/labels/AppLabel.vue'
+import AppLabelMultiLine from '@/components/ui/labels/AppLabelMultiLine.vue'
+import AppModalAsyncMultiLine from '@/components/ui/modals/AppModalAsyncMultiline.vue'
+import AppCallout from '@/components/ui/callouts/AppCallout.vue'
 
 const fabricsStore = useFabricsStore()
 

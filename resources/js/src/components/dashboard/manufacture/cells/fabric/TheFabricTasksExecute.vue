@@ -125,12 +125,12 @@
 
 </template>
 
-<script setup>
+<script lang="ts" setup>
 import { ref, reactive, onMounted, /*watch,*/ } from 'vue'
 import { onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router'
 import { storeToRefs } from 'pinia'
 
-import { useFabricsStore } from '@/stores/FabricsStore.js'
+import { useFabricsStore } from '@/stores/FabricsStore'
 
 import {
     FABRIC_TASK_STATUS,
@@ -143,7 +143,7 @@ import {
 import {
     getTitleByFabricTaskStatusCode,
     getStyleTypeByFabricTaskStatusCode,
-    getFabricTasksPeriod,
+    getFabricTasksPeriod, getFabricMachineKeyById,
 } from '@/app/helpers/manufacture/helpers_fabric.js'
 
 import {
@@ -168,25 +168,27 @@ import AppCallout from '@/components/ui/callouts/AppCallout.vue'
 // __ Loader
 import { useLoading } from 'vue-loading-overlay'
 import { loaderHandler } from '@/app/helpers/helpers.ts'
+import type { IFabricMachine } from '@/types'
+import type { ITab } from '@/components/dashboard/manufacture/cells/fabric/TheFabricTasksManage.vue'
 
 
 const isLoading = ref(true)
 // __ End Loader
 
-const fabricsStore = useFabricsStore()
-const {globalOrderExecuteChangeFlag} = storeToRefs(fabricsStore)    // __ флаг изменения порядка рулонов
+const fabricsStore                     = useFabricsStore()
+const { globalOrderExecuteChangeFlag } = storeToRefs(fabricsStore)    // __ флаг изменения порядка рулонов
 
 
 // __ Асинхронная модальное окно
 const appModalAsync = ref(null)         // Получаем ссылку на модальное окно
-const modalText = ref([])
-const modalType = ref('danger')
+const modalText     = ref([])
+const modalType     = ref('danger')
 
 
 // __ Callout для вывода ошибок и предупреждений
-const calloutType = ref('danger')
-const calloutText = ref('')
-const calloutShow = ref(false)
+const calloutType  = ref('danger')
+const calloutText  = ref('')
+const calloutShow  = ref(false)
 const calloutClose = (delay = 5000) => setTimeout(() => calloutShow.value = false, delay) // закрываем callout
 
 
@@ -195,47 +197,83 @@ const rerender = reactive([0, 0, 0, 0, 0])
 
 
 // __ Подготавливаем переменные
-let fabrics = []  // загружаем после монтирования
-let tasksPeriod = null
-let tasks = []
-const taskData = ref(null)
-const activeTask = ref(null)
+const fabricsMachines = ref<IFabricMachine[]>([])
+let fabrics           = []  // загружаем после монтирования
+let tasksPeriod       = null
+let tasks             = []
+const taskData        = ref(null)
+const activeTask      = ref(null)
 
 
 // __ Задаем отображение вкладок (Общие данные, Американец, Немец, Китаец, Кореец)
-const tabs = reactive({
-    common: {id: 1, shown: false, name: ['Общие', 'данные'], typePassive: 'warning'},
-    american: {
-        id: 2,
-        shown: false,
-        name: ['Американец', 'LEGACY-4'],
-        typePassive: 'dark',
-        machine: FABRIC_MACHINES.AMERICAN
-    },
-    german: {
-        id: 3,
-        shown: false,
-        name: ['Немец', 'CHAINTRONIC'],
-        typePassive: 'dark',
-        machine: FABRIC_MACHINES.GERMAN
-    },
-    china: {
-        id: 4,
-        shown: false,
-        name: ['Китаец', 'HY-W-DGW'],
-        typePassive: 'dark',
-        machine: FABRIC_MACHINES.CHINA
-    },
-    korean: {
-        id: 5,
-        shown: false,
-        name: ['Кореец', 'МТ-94'],
-        typePassive: 'dark',
-        machine: FABRIC_MACHINES.KOREAN
-    },
-    // oneNeedle: {id: 6, shown: false, name: ['Одноиголка', '']},
-    // test: {id: 6, shown: false, name: ['Machine', 'Test']},
-})
+
+// __ Задаем отображение вкладок (Общие данные, Американец, Немец, Китаец, Кореец)
+const tabs = reactive({} as Record<string, ITab>)
+
+const setTabs = () => {
+    const nextTabs: Record<string, ITab> = {
+        common: {
+            id         : 1,
+            shown      : false,
+            name       : ['Общие', 'данные'],
+            typePassive: 'warning',
+        },
+    }
+
+    fabricsMachines.value.forEach(machine => {
+        nextTabs[getFabricMachineKeyById(machine.id)] = {
+            id         : machine.id,
+            shown      : false,
+            enabled    : true,
+            name       : [machine.short_name, machine.name],
+            typePassive: 'dark',
+            machine    : machine.machine,
+        }
+    })
+
+    // Если нужно полностью заменить набор ключей (например, при повторном вызове setTabs):
+    for (const key of Object.keys(tabs)) {
+        delete tabs[key]
+    }
+    Object.assign(tabs, nextTabs)
+}
+
+
+//
+//
+// const tabs = reactive({
+//     common  : { id: 1, shown: false, name: ['Общие', 'данные'], typePassive: 'warning' },
+//     american: {
+//         id         : 2,
+//         shown      : false,
+//         name       : ['Американец', 'LEGACY-4'],
+//         typePassive: 'dark',
+//         machine    : FABRIC_MACHINES.AMERICAN
+//     },
+//     german  : {
+//         id         : 3,
+//         shown      : false,
+//         name       : ['Немец', 'CHAINTRONIC'],
+//         typePassive: 'dark',
+//         machine    : FABRIC_MACHINES.GERMAN
+//     },
+//     china   : {
+//         id         : 4,
+//         shown      : false,
+//         name       : ['Китаец', 'HY-W-DGW'],
+//         typePassive: 'dark',
+//         machine    : FABRIC_MACHINES.CHINA
+//     },
+//     korean  : {
+//         id         : 5,
+//         shown      : false,
+//         name       : ['Кореец', 'МТ-94'],
+//         typePassive: 'dark',
+//         machine    : FABRIC_MACHINES.KOREAN
+//     },
+//     // oneNeedle: {id: 6, shown: false, name: ['Одноиголка', '']},
+//     // test: {id: 6, shown: false, name: ['Machine', 'Test']},
+// })
 
 
 // __ Получаем все ткани и запоминаем в хранилище
@@ -282,7 +320,7 @@ const prepareTasksData = async () => {
             })
             // Добавляем маяк "Калькулятора"
             task.machines[machine].rolls.forEach(roll => {
-                roll.rolls_exec = roll.rolls_exec.map(rollExec => ({...rollExec, isCalc: false}))
+                roll.rolls_exec = roll.rolls_exec.map(rollExec => ({ ...rollExec, isCalc: false }))
             })
         })
     })
@@ -291,7 +329,7 @@ const prepareTasksData = async () => {
     taskData.value = tasks
 
     // __ Ссылка на активное СЗ (по умолчанию сегодняшнее СЗ, если его нет - первый в массиве)
-    activeTask.value = taskData.value.find(t => isToday(t.date)) || tasks[0]
+    activeTask.value        = taskData.value.find(t => isToday(t.date)) || tasks[0]
     activeTask.value.active = true
 
     console.log('taskData: ', taskData.value)
@@ -305,7 +343,7 @@ const prepareTasksData = async () => {
 const updateTaskData = async () => {
     // isLoading.value = true
     const activeTaskDate = activeTask.value.date
-    let activeTabId = 0
+    let activeTabId      = 0
 
     for (const tab in tabs) {
         if (tabs[tab].shown) {
@@ -403,13 +441,14 @@ const selectWorkers = async (workersList) => {
 
     // Warning: Тут отправляем на сервер ключ-значение вида {"worker_id":1,"record_id":1}
     // warning: чтобы синхронизировать данные в таблице worker_records
-    const workersIds = workersList.map(worker => ({worker_id: worker.id, record_id: worker.record_id}))
+    const workersIds = workersList.map(worker => ({ worker_id: worker.id, record_id: worker.record_id }))
     // console.log(workersIds)
 
-    /*const res =*/ await fabricsStore.updateFabricTaskWorkers(activeTask.value.common.id, workersIds)
+    /*const res =*/
+    await fabricsStore.updateFabricTaskWorkers(activeTask.value.common.id, workersIds)
     // console.log(res)
 
-    const newTaskDay = await fabricsStore.getTasksByPeriod({start: activeTask.value.date, end: activeTask.value.date})
+    const newTaskDay = await fabricsStore.getTasksByPeriod({ start: activeTask.value.date, end: activeTask.value.date })
     // console.log('newTaskDay: ', newTaskDay)
 
     activeTask.value.workers = newTaskDay[0].workers
@@ -475,13 +514,13 @@ const changeTaskExecute = async (task) => {
 
         modalText.value = ['Начать выполнение сменного задания?', '']
         modalType.value = 'success'
-        const result = await appModalAsync.value.show()             // показываем модалку и ждем ответ
+        const result    = await appModalAsync.value.show()             // показываем модалку и ждем ответ
         if (result) {
             task.common.status = FABRIC_TASK_STATUS.RUNNING.CODE
-            const res = await fabricsStore.changeFabricTaskDateStatus(task)
+            const res          = await fabricsStore.changeFabricTaskDateStatus(task)
             // console.log(res)
 
-            const newTaskDay = await fabricsStore.getTasksByPeriod({start: task.date, end: task.date})
+            const newTaskDay = await fabricsStore.getTasksByPeriod({ start: task.date, end: task.date })
             // console.log('newTaskDay: ', newTaskDay)
 
             // task.machines = newTaskDay[0].machines
@@ -563,17 +602,18 @@ const changeTaskExecute = async (task) => {
 
         modalText.value = ['Закончить выполнение сменного задания?', '']
         modalType.value = 'warning'
-        const result = await appModalAsync.value.show()             // показываем модалку и ждем ответ
+        const result    = await appModalAsync.value.show()             // показываем модалку и ждем ответ
         if (result) {
             task.common.status = FABRIC_TASK_STATUS.DONE.CODE
-            /*const res =*/ await fabricsStore.closeFabricTasks(task.date)
+            /*const res =*/
+            await fabricsStore.closeFabricTasks(task.date)
 
-            const newTaskDay = await fabricsStore.getTasksByPeriod({start: task.date, end: task.date})
+            const newTaskDay = await fabricsStore.getTasksByPeriod({ start: task.date, end: task.date })
             // console.log('created: newTaskDay: ', newTaskDay)
 
             task.machines = newTaskDay[0].machines
-            task.common = newTaskDay[0].common
-            task.workers = newTaskDay[0].workers
+            task.common   = newTaskDay[0].common
+            task.workers  = newTaskDay[0].workers
 
             rerender.forEach((_, index, array) => array[index]++)
         }
@@ -587,7 +627,8 @@ const changeTaskExecute = async (task) => {
 const addExecuteRoll = async (addingRollData) => {
 
     console.log('TaskExec: addExecuteRoll:', addingRollData)
-    /*const res =*/ await fabricsStore.addExecuteRoll({...addingRollData, taskId: activeTask.value.common.id})
+    /*const res =*/
+    await fabricsStore.addExecuteRoll({ ...addingRollData, taskId: activeTask.value.common.id })
     await updateTaskData() // обновляем данные с сервера
 
     // const newTaskDay = await fabricsStore.getTasksByPeriod({start: activeTask.value.date, end: activeTask.value.date})
@@ -618,6 +659,8 @@ const getExecuteButtonTitle = (taskStatus) => {
 
 // attract: Возвращаем условие отображения машины (присутствуют рулоны в СЗ)
 const getMachineShowCondition = (task, tab) => {
+
+    console.log('tab: ', tab)
 
     if (tab.hasOwnProperty('machine')) return task.machines[tab.machine.TITLE].rolls.length > 0
     return true
@@ -668,7 +711,8 @@ const changeCalcStatus = (rollExec, machine) => {
 // __ Сохранение порядка рулонов
 const saveExecRollsOrder = async (rollsExec, /*machine*/) => {
     rollsExec.value.forEach((rollExec, index) => rollExec.position = index + 1)
-    /*const res =*/ await fabricsStore.saveExecuteRollsOrder(rollsExec.value, fabricsStore.globalOrderExecuteChangeReason)
+    /*const res =*/
+    await fabricsStore.saveExecuteRollsOrder(rollsExec.value, fabricsStore.globalOrderExecuteChangeReason)
     fabricsStore.globalOrderExecuteChangeReason = ''    // __ обнуляем причину изменения порядка рулонов
     // console.log('saveExecRollsOrder: ', rollsExec.value)
     // console.log('machine: ', machine)
@@ -682,7 +726,7 @@ const setActiveTaskAndTab = () => {
         const findTab = Object.keys(tabs).find(tab => tabs[tab].shown)
         localStorage.setItem(TASK_TAB_PREFIX, JSON.stringify({
             activeTaskDate: activeTask.value.date,
-            activeTabId: findTab ? tabs[findTab].id : tabs.common.id
+            activeTabId   : findTab ? tabs[findTab].id : tabs.common.id
         }))
     } catch (e) {
         catchErrorHandler('LocalStorage: ', e)
@@ -712,14 +756,26 @@ const getActiveTaskAndTab = () => {
 }
 
 
+// __ Получаем список всех стегальных машин
+const getFabricsMachines = async () => {
+    fabricsMachines.value = await fabricsStore.getFabricsMachines() as IFabricMachine[]
+}
+
 onMounted(async () => {
-    isLoading.value = true
+    isLoading.value      = true
     const loadingService = useLoading()
     await loaderHandler(
         loadingService,
         async () => {
-            await getFabrics()                              // Получаем список ПС
-            await prepareTasksData()                        // Получаем список СЗ
+            await Promise.all([
+                await getFabrics(),                              // Получаем список ПС
+                await getFabricsMachines(),                      // Получаем список СМ
+                await prepareTasksData(),                        // Получаем список СЗ
+            ])
+            // await getFabrics()                              // Получаем список ПС
+            // await getFabricsMachines()                      // Получаем список СМ
+            // await prepareTasksData()                        // Получаем список СЗ
+            setTabs()                                           // устанавливаем табы
             resetTabs()                                     // сбрасываем все табы
             tabs.common.shown = true                        // делаем вкладку "общие данные" активной, чтобы запустить реактивность
             getActiveTaskAndTab()                           // Получаем активное СЗ и вкладку из LocalStorage

@@ -206,7 +206,7 @@
 import { ref, watch, nextTick } from 'vue'
 import { storeToRefs } from 'pinia'
 
-import { useFabricsStore } from '@/stores/FabricsStore.js'
+import { useFabricsStore } from '@/stores/FabricsStore.ts'
 
 import { FABRIC_MACHINES, FABRIC_ROLL_STATUS, FABRIC_TASK_STATUS } from '@/app/constants/fabrics.js'
 // import { log } from '@/app/helpers/helpers.js'

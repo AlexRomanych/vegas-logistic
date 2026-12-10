@@ -437,7 +437,7 @@ import type { IFabricPictureItem, IRenderData, ISelectData, ISelectDataItem } fr
 
 import { FABRIC_MACHINES } from '@/app/constants/fabrics.js'
 
-import { useFabricsStore } from '@/stores/FabricsStore.js'
+import { useFabricsStore } from '@/stores/FabricsStore'
 import AppInputText from '@/components/ui/inputs/AppInputText.vue'
 import AppLabelMultiLine from '@/components/ui/labels/AppLabelMultiLine.vue'
 import AppLabel from '@/components/ui/labels/AppLabel.vue'

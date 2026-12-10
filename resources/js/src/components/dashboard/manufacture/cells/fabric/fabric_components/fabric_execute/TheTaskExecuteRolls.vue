@@ -42,7 +42,7 @@ import { storeToRefs } from 'pinia'
 
 import draggable from 'vuedraggable'
 
-import { useFabricsStore } from '@/stores/FabricsStore.js'
+import { useFabricsStore } from '@/stores/FabricsStore.ts'
 
 import { FABRIC_MACHINES, FABRIC_ROLL_STATUS, FABRIC_ROLL_STATUS_LIST } from '@/app/constants/fabrics.js'
 

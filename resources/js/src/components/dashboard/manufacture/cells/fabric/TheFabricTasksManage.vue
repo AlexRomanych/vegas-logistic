@@ -158,7 +158,7 @@ import { storeToRefs } from 'pinia'
 import type { IFabric, IFabricMachine, IGlobalProductivity, IRoll, ITaskItem, ITaskPeriod, ITimeContext } from '@/types'
 import type { IColorTypes } from '@/app/constants/colorsClasses.ts'
 
-import { useFabricsStore } from '@/stores/FabricsStore.js'
+import { useFabricsStore } from '@/stores/FabricsStore'
 
 import {
     type IConstFabricMachine,
@@ -176,7 +176,7 @@ import {
     getFabricTasksPeriod,
     addEmptyFabricTasks,
     getTuningTimeCasheKey,
-    getTotalTunningProductivityGlobal,
+    getTotalTunningProductivityGlobal, getFabricMachineKeyById,
 } from '@/app/helpers/manufacture/helpers_fabric.js'
 
 import {
@@ -214,10 +214,10 @@ import { loaderHandler } from '@/app/helpers/helpers.ts'
 // Line -----------------------------------------------------------------------------
 type ITabKey = 'common' | 'american' | 'german' | 'china' | 'korean'
 
-interface ITab {
+export interface ITab {
     id: number,
     shown: boolean,
-    enabled: boolean,
+    enabled?: boolean,
     name: string[],
     typePassive: string,
     machine?: IConstFabricMachine
@@ -257,25 +257,25 @@ interface IOptimizeResult {
 
 // Line -----------------------------------------------------------------------------
 
-const fabricsStore = useFabricsStore()
-const {tuningTimeCache} = fabricsStore
-const {globalOrderContextIsLoading, globalOrderManageChangeFlag} = storeToRefs(fabricsStore)
+const fabricsStore                                                 = useFabricsStore()
+const { tuningTimeCache }                                          = fabricsStore
+const { globalOrderContextIsLoading, globalOrderManageChangeFlag } = storeToRefs(fabricsStore)
 
 const isLoading = ref(true)
 
 const OPTIMIZE_PICS_LIMIT = 10      // ограничение на количество рисунков для оптимизации
 
 // __ Подготавливаем данные
-let fabrics: IFabric[] = []  // загружаем после монтирования
-const fabricsMachines = ref<IFabricMachine[]>([])
-let tasksPeriod: ITaskPeriod = {start: '', end: ''}
-let tasks = []
-let taskData: ITaskItem[] = []
-const activeTask = ref<ITaskItem | undefined>(undefined)
+let fabrics: IFabric[]       = []  // загружаем после монтирования
+const fabricsMachines        = ref<IFabricMachine[]>([])
+let tasksPeriod: ITaskPeriod = { start: '', end: '' }
+let tasks                    = []
+let taskData: ITaskItem[]    = []
+const activeTask             = ref<ITaskItem | undefined>(undefined)
 
-const optimizedTask = ref<ITaskItem>(TASK_DRAFT) // СЗ для оптимизации
+const optimizedTask    = ref<ITaskItem>(TASK_DRAFT) // СЗ для оптимизации
 const optimizedMachine = ref<IConstFabricMachine>(FABRIC_MACHINES.UNKNOWN) // СМ для оптимизации
-const optimizedShow = ref(false)
+const optimizedShow    = ref(false)
 
 const getTasks = async (activeTaskDate: string | null = null) => {
 
@@ -285,8 +285,12 @@ const getTasks = async (activeTaskDate: string | null = null) => {
     // __ Получаем сами сменные задания
     tasks = await fabricsStore.getTasksByPeriod(tasksPeriod)
 
+    console.log('raw tasks: ', JSON.parse(JSON.stringify(tasks)))
+
     // __ формируем полный (дополненный) массив сменных заданий
-    taskData = reactive(addEmptyFabricTasks(tasks, tasksPeriod))
+    taskData = reactive(addEmptyFabricTasks(tasks, tasksPeriod, fabricsMachines.value))
+
+    console.log('taskData: ', JSON.parse(JSON.stringify(taskData)))
 
     // __ Сортируем массив рулонов ОПП + сортируем массив физических рулонов СМ по позиции
     taskData.forEach(task => {
@@ -296,7 +300,7 @@ const getTasks = async (activeTaskDate: string | null = null) => {
             // по позиции
             task.machines[machine].rolls.forEach(roll => {
                 roll.rolls_exec = roll.rolls_exec.sort((a, b) => a.position - b.position)
-                roll.rolls_exec = roll.rolls_exec.map(item => ({...item, isTuning: false})) // добавляем поле isTuning (рулоны - физические)
+                roll.rolls_exec = roll.rolls_exec.map(item => ({ ...item, isTuning: false })) // добавляем поле isTuning (рулоны - физические)
             })
         })
     })
@@ -352,7 +356,7 @@ const addTuning = async (task: ITaskItem, machine: IConstFabricMachine) => {
     let memRoll
     let tuningTime: ITimeContext
 
-    memRoll = cloneDeep(NEW_ROLL)
+    memRoll           = cloneDeep(NEW_ROLL)
     memRoll.fabric_id = 1
     // debugger
     if (task.machines[machine.TITLE].lastExecRoll) {
@@ -370,18 +374,18 @@ const addTuning = async (task: ITaskItem, machine: IConstFabricMachine) => {
 
             // Получаем рисунки переналадки + время
             const picFromObj = fabrics.find(fabric => fabric.id === memRoll!.fabric_id)
-            const picToObj = fabrics.find(fabric => fabric.id === roll.fabric_id)
+            const picToObj   = fabrics.find(fabric => fabric.id === roll.fabric_id)
 
             const picFrom = picFromObj?.picture.id ?? 0
-            const picTo = picToObj?.picture.id ?? 0
+            const picTo   = picToObj?.picture.id ?? 0
 
-            tuningTime = {from: picFrom, to: picTo, time: 0}
+            tuningTime = { from: picFrom, to: picTo, time: 0 }
             if (picFrom !== picTo) {
                 const key: string = getTuningTimeCasheKey(picFrom, picTo)
                 if (tuningTimeCache[key]) {
                     tuningTime = tuningTimeCache[key]
                 } else {
-                    tuningTime = await fabricsStore.getFabricsPicturesBetweenTuningTime(picFrom, picTo)
+                    tuningTime           = await fabricsStore.getFabricsPicturesBetweenTuningTime(picFrom, picTo)
                     tuningTimeCache[key] = tuningTime
                     console.log('tuningTime: ', tuningTime)
 
@@ -400,19 +404,19 @@ const addTuning = async (task: ITaskItem, machine: IConstFabricMachine) => {
                     + (tuningTime.time ? '' : ' (нет данных)')
 
                 tuningTimeRoll.roll_position = roll.roll_position - 0.5
-                tuningTimeRoll.productivity = tuningTime.time ? tuningTime.time / 60 : FABRIC_DEFAULT_TUNING_TIME
-                tuningTimeRoll.isTuning = true
+                tuningTimeRoll.productivity  = tuningTime.time ? tuningTime.time / 60 : FABRIC_DEFAULT_TUNING_TIME
+                tuningTimeRoll.isTuning      = true
 
-                tuningTimeRoll.id = --indexID
-                tuningTimeRoll.fabric_id = -1
-                tuningTimeRoll.correct = true
-                tuningTimeRoll.average_textile_length = 0
-                tuningTimeRoll.average_fabric_length = 0
-                tuningTimeRoll.fabric_rate = 1
-                tuningTimeRoll.rolls_amount = 1
+                tuningTimeRoll.id                          = --indexID
+                tuningTimeRoll.fabric_id                   = -1
+                tuningTimeRoll.correct                     = true
+                tuningTimeRoll.average_textile_length      = 0
+                tuningTimeRoll.average_fabric_length       = 0
+                tuningTimeRoll.fabric_rate                 = 1
+                tuningTimeRoll.rolls_amount                = 1
                 tuningTimeRoll.average_textile_roll_length = tuningTimeRoll.productivity * tuningTimeRoll.productivity  // Чтобы получать время переналадки в часах после всех формул
-                tuningTimeRoll.average_fabric_length = tuningTimeRoll.average_textile_roll_length                       // Чтобы получать время переналадки в часах после всех формул
-                tuningTimeRoll.textile_layers_amount = 1
+                tuningTimeRoll.average_fabric_length       = tuningTimeRoll.average_textile_roll_length                       // Чтобы получать время переналадки в часах после всех формул
+                tuningTimeRoll.textile_layers_amount       = 1
 
                 resultRolls.push(tuningTimeRoll)
             }
@@ -450,7 +454,7 @@ const addTuningRolls = async () => {
 const setActiveTaskByDate = (date: string) => {
     taskData.forEach(task => {
         if (date === task.date) {
-            task.active = true
+            task.active      = true
             activeTask.value = task
         } else {
             task.active = false
@@ -459,65 +463,90 @@ const setActiveTaskByDate = (date: string) => {
 }
 
 // __ Тип для модального окна
-const modalType = ref<IColorTypes>('danger')
-const modalText = ref<string[]>([])
-const modalMode = ref<'inform' | 'confirm'>('confirm')
+const modalType       = ref<IColorTypes>('danger')
+const modalText       = ref<string[]>([])
+const modalMode       = ref<'inform' | 'confirm'>('confirm')
 const appModalAsyncTS = ref<any>(null)         // Получаем ссылку на модальное окно с асинхронной функцией
 
 // __ Простое модальное окно для вывода ошибок и предупреждений
-const modalSimpleType = ref('danger')
-const modalSimpleText = ref('')
-const modalSimpleShow = ref(false)
+const modalSimpleType  = ref('danger')
+const modalSimpleText  = ref('')
+const modalSimpleShow  = ref(false)
 const modalSimpleClose = (delay = 5000) => setTimeout(() => modalSimpleShow.value = false, delay) // закрываем модалку
 
 // __ Модальное окно для подтверждения оптимизации СЗ
 const taskOptimizeType = ref<IColorTypes>('success')
-const theTaskOptimize = ref<any>(null)         // Получаем ссылку на модальное окно с результатами оптимизации
+const theTaskOptimize  = ref<any>(null)         // Получаем ссылку на модальное окно с результатами оптимизации
 
-// attract: Задаем отображение вкладок (Общие данные, Американец, Немец, Китаец, Кореец)
-const tabs: Record<ITabKey, ITab> = reactive({
-    common: {
-        id: 1,
-        shown: false,
-        enabled: true,
-        name: ['Общие', 'данные'],
-        typePassive: 'warning'
-    },
-    american: {
-        id: 2,
-        shown: false,
-        enabled: true,
-        name: ['Американец', 'LEGACY-4'],
-        typePassive: 'dark',
-        machine: FABRIC_MACHINES.AMERICAN
-    },
-    german: {
-        id: 3,
-        shown: false,
-        enabled: true,
-        name: ['Немец', 'CHAINTRONIC'],
-        typePassive: 'dark',
-        machine: FABRIC_MACHINES.GERMAN
-    },
-    china: {
-        id: 4,
-        shown: false,
-        enabled: true,
-        name: ['Китаец', 'HY-W-DGW'],
-        typePassive: 'dark',
-        machine: FABRIC_MACHINES.CHINA
-    },
-    korean: {
-        id: 5,
-        shown: false,
-        enabled: true,
-        name: ['Кореец', 'МТ-94'],
-        typePassive: 'dark',
-        machine: FABRIC_MACHINES.KOREAN
-    },
-    // oneNeedle: {id: 6, shown: false, name: ['Одноиголка', '']},
-    // test: {id: 6, shown: false, name: ['Machine', 'Test']},
-})
+// __ Задаем отображение вкладок (Общие данные, Американец, Немец, Китаец, Кореец)
+const tabs = reactive({} as Record<ITabKey, ITab>)
+
+const setTabs = () => {
+    const nextTabs: Record<ITabKey, ITab> = {
+        common: {
+            id         : 0,
+            shown      : false,
+            enabled    : true,
+            name       : ['Общие', 'данные'],
+            typePassive: 'warning'
+        },
+        // american: {
+        //     id         : 2,
+        //     shown      : false,
+        //     enabled    : true,
+        //     name       : ['Американец', 'LEGACY-4'],
+        //     typePassive: 'dark',
+        //     machine    : FABRIC_MACHINES.AMERICAN
+        // },
+        // german  : {
+        //     id         : 3,
+        //     shown      : false,
+        //     enabled    : true,
+        //     name       : ['Немец', 'CHAINTRONIC'],
+        //     typePassive: 'dark',
+        //     machine    : FABRIC_MACHINES.GERMAN
+        // },
+        // china   : {
+        //     id         : 4,
+        //     shown      : false,
+        //     enabled    : true,
+        //     name       : ['Китаец', 'HY-W-DGW'],
+        //     typePassive: 'dark',
+        //     machine    : FABRIC_MACHINES.CHINA
+        // },
+        // korean  : {
+        //     id         : 5,
+        //     shown      : false,
+        //     enabled    : true,
+        //     name       : ['Кореец', 'МТ-94'],
+        //     typePassive: 'dark',
+        //     machine    : FABRIC_MACHINES.KOREAN
+        // },
+        // oneNeedle: {id: 6, shown: false, name: ['Одноиголка', '']},
+        // test: {id: 6, shown: false, name: ['Machine', 'Test']},
+    }
+
+
+    fabricsMachines.value.forEach(machine => {
+        nextTabs[getFabricMachineKeyById(machine.id)] = {
+            id         : machine.id,
+            shown      : false,
+            enabled    : true,
+            name       : [machine.short_name, machine.name],
+            typePassive: 'dark',
+            machine    : machine.machine,
+        }
+
+    })
+
+
+    // Если нужно полностью заменить набор ключей (например, при повторном вызове setTabs):
+    for (const key of Object.keys(tabs) as ITabKey[]) {
+        delete tabs[key]
+    }
+    Object.assign(tabs, nextTabs)
+}
+
 
 // __ Устанавливаем только активные машины
 const setEnabledTabs = () => {
@@ -586,14 +615,14 @@ const changeTaskStatus = async (task: ITaskItem, btnRow = 1) => {
         const result = appModalAsyncTS.value.show()             // показываем модалку и ждем ответ
         if (result) {
             task.common.status = FABRIC_TASK_STATUS.UNKNOWN.CODE
-            const res = await fabricsStore.changeFabricTaskDateStatus(task)
+            const res          = await fabricsStore.changeFabricTaskDateStatus(task)
             console.log(res)
 
             const newTaskDay = cloneShallow(TASK_DRAFT)     // получаем копию нового сменного дня чтобы, почистить всю дату
             // console.log('newTaskDay: ', newTaskDay)
-            task.common = newTaskDay.common
+            task.common   = newTaskDay.common
             task.machines = newTaskDay.machines
-            task.workers = newTaskDay.workers
+            task.workers  = newTaskDay.workers
 
             globalOrderManageChangeFlag.value = false
 
@@ -606,7 +635,7 @@ const changeTaskStatus = async (task: ITaskItem, btnRow = 1) => {
     // __ Сменить статус c "Не создано" на "Создано". Обращаемся к API
     if (task.common.status === FABRIC_TASK_STATUS.UNKNOWN.CODE) {
         task.common.status = FABRIC_TASK_STATUS.CREATED.CODE
-        const res = await fabricsStore.changeFabricTaskDateStatus(task)
+        const res          = await fabricsStore.changeFabricTaskDateStatus(task)
         // console.log(res)
 
         await getTasks(task.date)
@@ -628,7 +657,7 @@ const changeTaskStatus = async (task: ITaskItem, btnRow = 1) => {
         const result = await appModalAsyncTS.value.show()             // показываем модалку и ждем ответ
         if (result) {
             task.common.status = FABRIC_TASK_STATUS.CREATED.CODE
-            const res = await fabricsStore.changeFabricTaskDateStatus(task)
+            const res          = await fabricsStore.changeFabricTaskDateStatus(task)
             console.log(res)
 
             await getTasks(task.date)
@@ -665,7 +694,7 @@ const changeTaskStatus = async (task: ITaskItem, btnRow = 1) => {
         const result = await appModalAsyncTS.value.show()             // показываем модалку и ждем ответ
         if (result) {
             task.common.status = FABRIC_TASK_STATUS.PENDING.CODE
-            const res = await fabricsStore.changeFabricTaskDateStatus(task)
+            const res          = await fabricsStore.changeFabricTaskDateStatus(task)
             console.log(res)
 
             await getTasks(task.date)
@@ -711,13 +740,13 @@ const resetTabs = () => {
 }
 
 // __ Устанавливаем активное СЗ и вкладку в LocalStorage
-const TASK_TAB_PREFIX = 'TASK_TAB'
+const TASK_TAB_PREFIX     = 'TASK_TAB'
 const setActiveTaskAndTab = () => {
     try {
         const findTab = (Object.keys(tabs) as ITabKey[]).find(tab => tabs[tab].shown)
         localStorage.setItem(TASK_TAB_PREFIX, JSON.stringify({
             activeTaskDate: activeTask.value?.date,
-            activeTabId: findTab ? tabs[findTab].id : tabs.common.id
+            activeTabId   : findTab ? tabs[findTab].id : tabs.common.id
         }))
     } catch (e) {
         catchErrorHandler('LocalStorage: ', e)
@@ -727,7 +756,7 @@ const setActiveTaskAndTab = () => {
 // __ Получаем активное СЗ и вкладку из LocalStorage
 const getActiveTaskAndTab = () => {
     try {
-        const storedData = localStorage.getItem(TASK_TAB_PREFIX)
+        const storedData                                                 = localStorage.getItem(TASK_TAB_PREFIX)
         let data: { activeTaskDate: string, activeTabId: number } | null = null
         if (storedData) {
             data = JSON.parse(storedData)
@@ -753,6 +782,9 @@ const getActiveTaskAndTab = () => {
 
 // __ Определяем тип таба (цвет) в зависимости от наличия СЗ
 const getTabType = (tab: ITab) => {
+
+    // console.log('tab: ', tab)
+    // console.log('activeTask.value: ', activeTask.value)
 
     // если вкладка активна
     // if (tab.shown) return 'primary'
@@ -812,7 +844,7 @@ const saveRollsPosition = async (machine: IConstFabricMachine, task: ITaskItem) 
         loadingService,
         async () => {
             await fabricsStore.changeContextOrder(task.id, machine.ID, task.machines[machine.TITLE].rolls) // сохраняем порядок рулонов
-            const orderContext = await fabricsStore.getOrderContext(task.id, machine.ID) // получаем новый порядок рулонов
+            const orderContext                 = await fabricsStore.getOrderContext(task.id, machine.ID) // получаем новый порядок рулонов
             task.machines[machine.TITLE].rolls = orderContext.sort((a: IRoll, b: IRoll) => a.roll_position - b.roll_position) // сортируем
             await addTuning(task, machine) // добавляем время переналадки
         },
@@ -957,12 +989,12 @@ const optimizeLabor = async (machine: IConstFabricMachine, task: ITaskItem) => {
     // Оставляем только контекстные рулоны
     const contextRolls = task.machines[machine.TITLE].rolls.filter(roll => !roll.isTuning)
     // Получаем уникальные ID рисунков
-    const uniquePics = new Set(contextRolls.map(roll => {
+    const uniquePics   = new Set(contextRolls.map(roll => {
         const findFabric = fabrics.find(fabric => fabric.id === roll.fabric_id)
         if (findFabric) return findFabric.picture.id
     }))
     // Получаем последний рулон и добавляем уникальный рисунок
-    const lastRoll = task.machines[machine.TITLE].lastExecRoll
+    const lastRoll     = task.machines[machine.TITLE].lastExecRoll
     if (lastRoll) {
         const findFabric = fabrics.find(fabric => fabric.id === lastRoll.fabric_id)
         if (findFabric) uniquePics.add(findFabric.picture.id)
@@ -1002,7 +1034,7 @@ const optimizeLabor = async (machine: IConstFabricMachine, task: ITaskItem) => {
 
     // __ Получаем результат оптимизации
     const optimizeResult: IOptimizeResult =
-        await fabricsStore.optimizeOrderContext(task.id, machine.ID, true)
+              await fabricsStore.optimizeOrderContext(task.id, machine.ID, true)
 
     console.log(optimizeResult)
 
@@ -1031,7 +1063,7 @@ const optimizeLabor = async (machine: IConstFabricMachine, task: ITaskItem) => {
 
     // __ Формируем объект отображения модалки с оптимизацией СЗ
     optimizedMachine.value = machine
-    optimizedTask.value = cloneDeep(task)
+    optimizedTask.value    = cloneDeep(task)
 
     // __ Тут костыль, потому что возвращаем с сервера не совсем IRoll[]
     optimizeResult.data.permutation.forEach((roll: any) => roll.fabric = roll.fabric.name)
@@ -1065,7 +1097,7 @@ const selectWorkers = async (workersList: ITempWorker[]) => {
 
     // Warning: Тут отправляем на сервер ключ-значение вида {"worker_id":1,"record_id":1}
     // warning: чтобы синхронизировать данные в таблице worker_records
-    const workersIds = workersList.map(worker => ({worker_id: worker.id, record_id: worker.record_id}))
+    const workersIds = workersList.map(worker => ({ worker_id: worker.id, record_id: worker.record_id }))
     // console.log(workersIds)
 
     if (activeTask.value) {
@@ -1075,12 +1107,12 @@ const selectWorkers = async (workersList: ITempWorker[]) => {
 
         const newTaskDay = await fabricsStore.getTasksByPeriod({
             start: activeTask.value.date,
-            end: activeTask.value.date
+            end  : activeTask.value.date
         })
         // console.log('newTaskDay: ', newTaskDay)
 
         activeTask.value.workers = newTaskDay[0].workers
-        activeTask.value.common = newTaskDay[0].common
+        activeTask.value.common  = newTaskDay[0].common
     }
     // увеличиваем счетчик рендеринга, чтобы обновить данные на странице
     rerender.forEach((_, index, array) => array[index]++)
@@ -1096,8 +1128,10 @@ const getFabrics = async () => {
 
 // __ Получаем список всех стегальных машин
 const getFabricsMachines = async () => {
-    const machines = await fabricsStore.getFabricsMachines() as IFabricMachine[]
-    fabricsMachines.value = machines.filter(machine => machine.id !== 0).sort((a, b) => a.id - b.id) // сортируем по id, без id == 0
+    const machines        = await fabricsStore.getFabricsMachines() as IFabricMachine[]
+    fabricsMachines.value = machines
+        .filter(machine => machine.id !== 0)
+        .sort((a, b) => a.id - b.id) // сортируем по id, без id == 0
     console.log('fabricsMachines: ', fabricsMachines.value)
 }
 
@@ -1122,15 +1156,28 @@ const rerender = reactive([0, 0, 0, 0, 0])
 
 // __ Загрузка данных
 onMounted(async () => {
-    isLoading.value = true
+    isLoading.value      = true
     const loadingService = useLoading()
     await loaderHandler(
         loadingService,
         async () => {
+            // await Promise.all([
+            //     await getFabricsMachines(),     // __ Получаем список машин
+            //     await getFabrics(),             // __ Получаем ПС
+            //     await getTasks()                // __ Получаем список СЗ
+            // ])
+
+
+
             await getFabricsMachines()      // Получаем список машин
+            setTabs()                           // __ Подготавливаем вкладки
+            console.log('tabs: ', tabs)
+
+
             setEnabledTabs()                // Устанавливаем только активные машины
             await getFabrics()              // Получаем ПС
             await getTasks()                // Получаем список СЗ
+
             // await addLastExecRolls()        // Добавляем рулоны из последнего выполнения
             await addTuningRolls()          // Добавляем рулоны для переналадки
             resetTabs()                     // сбрасываем все табы

@@ -177,15 +177,32 @@ final class FabricService
      */
     public static function getFabricMachineNameById(int $machineId): string
     {
-        return match ($machineId) {
-            FABRIC_MACHINE_UNKNOWN_ID => FABRIC_MACHINE_UNKNOWN_TITLE,
-            FABRIC_MACHINE_AMERICAN_ID => FABRIC_MACHINE_AMERICAN_TITLE,
-            FABRIC_MACHINE_GERMAN_ID => FABRIC_MACHINE_GERMAN_TITLE,
-            FABRIC_MACHINE_CHINA_ID => FABRIC_MACHINE_CHINA_TITLE,
-            FABRIC_MACHINE_KOREAN_ID => FABRIC_MACHINE_KOREAN_TITLE,
-            default => 'error'
-        };
+        return 'machine-' . $machineId;
+
+        //return match ($machineId) {
+        //    FABRIC_MACHINE_UNKNOWN_ID => FABRIC_MACHINE_UNKNOWN_TITLE,
+        //    FABRIC_MACHINE_AMERICAN_ID => FABRIC_MACHINE_AMERICAN_TITLE,
+        //    FABRIC_MACHINE_GERMAN_ID => FABRIC_MACHINE_GERMAN_TITLE,
+        //    FABRIC_MACHINE_CHINA_ID => FABRIC_MACHINE_CHINA_TITLE,
+        //    FABRIC_MACHINE_KOREAN_ID => FABRIC_MACHINE_KOREAN_TITLE,
+        //    default => 'error'
+        //};
     }
+
+    /**
+     * ___ Получаем массив всех СМ
+     * @return array
+     */
+    public static function getFabricMachineNames(): array
+    {
+        return FabricMachine::query()
+            ->where('id', '!=', 0) // если id = 0 — служебная запись
+            ->orderBy('id')
+            ->pluck('id')
+            ->map(fn ($id) => 'machine-' . $id)
+            ->all();
+    }
+
 
     /**
      * Получаем ID стегальной машины по ее имени
