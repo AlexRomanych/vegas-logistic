@@ -146,7 +146,7 @@ class AssemblySize
                         $this->details[] = [
                             'width'  => isset($scope[self::THIN_LAYER_TITLE_WIDTH_2]) ? $scope[self::THIN_LAYER_TITLE_WIDTH_2] * 1000 : 0,
                             'length' => isset($scope[self::THIN_LAYER_TITLE_LENGTH_2]) ? $scope[self::THIN_LAYER_TITLE_LENGTH_2] * 1000 : 0,
-                            'height' => isset($scope[self::THIN_LAYER_TITLE_HEIGHT]) ? $scope[self::THIN_LAYER_TITLE_HEIGHT] * 10 : 1000,
+                            'height' => isset($scope[self::THIN_LAYER_TITLE_HEIGHT]) ? $scope[self::THIN_LAYER_TITLE_HEIGHT] * 1000 : 0,
                             'amount' => $scope[self::THIN_LAYER_TITLE_AMOUNT_2],
                         ];
                     }
@@ -226,7 +226,7 @@ class AssemblySize
                         $this->details[] = [
                             'width'  => isset($scope[self::FOAM_LAYER_TITLE_WIDTH_2]) ? $scope[self::FOAM_LAYER_TITLE_WIDTH_2] * 1000 : 0,
                             'length' => isset($scope[self::FOAM_LAYER_TITLE_LENGTH_2]) ? $scope[self::FOAM_LAYER_TITLE_LENGTH_2] * 1000 : 0,
-                            'height' => isset($scope[self::FOAM_LAYER_TITLE_HEIGHT]) ? $scope[self::FOAM_LAYER_TITLE_HEIGHT] * 10 : 1000,
+                            'height' => isset($scope[self::FOAM_LAYER_TITLE_HEIGHT]) ? $scope[self::FOAM_LAYER_TITLE_HEIGHT] * 1000 : 0,
                             'amount' => $scope[self::FOAM_LAYER_TITLE_AMOUNT_2],
                             'type'   => AssemblyTask::ASSEMBLY_FOAM_DETAIL_TYPE_LAYER,
                         ];
