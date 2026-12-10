@@ -17,13 +17,15 @@ import {
     BLOCK_MANUF_LINES,
     CHANGE_1,
     CHANGE_2,
-    OPTIMIZE_BY_TUNING_TIME, OPTIMIZE_BY_PRIORITY, OPTIMIZE_BY_ROLLING
+    OPTIMIZE_BY_TUNING_TIME, OPTIMIZE_BY_PRIORITY, OPTIMIZE_BY_ROLLING, LINE_3
 } from '@/app/constants/blocks.ts'
 import type { IPlanMatrixDayItem } from '@/types/plan_types.ts'
 import type { IColorTypes } from '@/app/constants/colorsClasses.ts'
 import type { ICellEvent, IDiffsType } from '@/types/index.ts'
 
-
+// --- --------------------------------------------------------------------
+// --- ------------------- Коллекция Блоков + Блоки -----------------------
+// --- --------------------------------------------------------------------
 // __ Коллекция Блоков
 export interface IBlockCollection {
     id: number
@@ -34,8 +36,10 @@ export interface IBlockCollection {
     kdb_id: number | null
     line: IBlockManufLine
     line_alt: IBlockManufLine | null
+    line_alt_2: IBlockManufLine | null
     priority: number
     priority_2: number
+    priority_3: number
     height: number
     length: number
     productivity: number
@@ -75,7 +79,7 @@ export interface IBlockSubstitution {
 }
 
 // __ Линия производства
-export type IBlockManufLine = typeof LINE_0 | typeof LINE_1 | typeof LINE_2
+export type IBlockManufLine = typeof LINE_0 | typeof LINE_1 | typeof LINE_2 | typeof LINE_3
 
 // __ Единица измерения
 export type IBlockUnit = typeof UNIT | typeof UNIT_PICS | typeof UNIT_METERS

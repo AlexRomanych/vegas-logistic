@@ -8,7 +8,7 @@
                 <div class="flex gap-x-1">
                     <!-- __ Код из 1С -->
                     <AppInputTextTS
-                        id="name"
+                        id="code-1c"
                         v-model:textValue.trim="v$.code_1c.$model as unknown as string"
                         :errors="v$.code_1c.$errors"
                         label="Код группы из 1С"
@@ -84,27 +84,39 @@
                 </div>
 
                 <div class="flex">
-                    <!-- __ Приоритет выполнения -->
+                    <!-- __ Приоритет выполнения Линия 1 -->
                     <AppInputNumberSimpleTS
-                        id="priority"
+                        id="priority-1"
                         v-model:input-number.number="v$.priority.$model as unknown as number"
                         :errors="v$.priority.$errors"
-                        :width="FIELD_WIDTH_LABEL"
-                        label="Приоритет выполнения для Линии 1"
+                        :width="FIELD_WIDTH_LABEL_PRIORITY"
+                        label="Пр-т выполнения для Линии 1"
                         mode="text"
                         placeholder="Укажите приоритет..."
                     />
 
-                    <!-- __ Приоритет выполнения -->
+                    <!-- __ Приоритет выполнения Линия 2 -->
                     <AppInputNumberSimpleTS
                         id="priority-2"
                         v-model:input-number.number="v$.priority_2.$model as unknown as number"
                         :errors="v$.priority_2.$errors"
-                        :width="FIELD_WIDTH_LABEL"
-                        label="Приоритет выполнения для Линии 2"
+                        :width="FIELD_WIDTH_LABEL_PRIORITY"
+                        label="Пр-т выполнения для Линии 2"
                         mode="text"
                         placeholder="Укажите приоритет..."
                     />
+
+                    <!-- __ Приоритет выполнения Линия 3 -->
+                    <AppInputNumberSimpleTS
+                        id="priority-3"
+                        v-model:input-number.number="v$.priority_3.$model as unknown as number"
+                        :errors="v$.priority_3.$errors"
+                        :width="FIELD_WIDTH_LABEL_PRIORITY"
+                        label="Пр-т выполнения для Линии 3"
+                        mode="text"
+                        placeholder="Укажите приоритет..."
+                    />
+
                 </div>
 
                 <!-- __ Актуальность -->
@@ -159,7 +171,7 @@
                     @checked="lineCheckedHandler"
                 />
 
-                <!-- __ Альтернативная Линия производства -->
+                <!-- __ Альтернативная Линия производства 1 -->
                 <div class="mt-5"></div>
                 <AppCheckboxTSReactive
                     id="line-alt"
@@ -170,6 +182,19 @@
                     legend="Альтернативная линия производства"
                     type="secondary"
                     @checked="lineAltCheckedHandler"
+                />
+
+                <!-- __ Альтернативная Линия производства 2 -->
+                <div class="mt-5"></div>
+                <AppCheckboxTSReactive
+                    id="line-alt"
+                    :checkboxData="lineAltCheckboxData_2"
+                    :width="FIELD_WIDTH_CHECK_BOX"
+                    dir="horizontal"
+                    inputType="radio"
+                    legend="Альтернативная линия производства 2"
+                    type="secondary"
+                    @checked="lineAltCheckedHandler_2"
                 />
 
                 <!-- __ Единица измерения -->
@@ -275,7 +300,7 @@ import { helpers, minLength, maxLength, minValue, required, numeric, integer } f
 import { useBlocksStore } from '@/stores/BlocksStore'
 import { useSharedStore } from '@/stores/SharedStore.ts'
 
-import { BLOCK_COLLECTION_DRAFT, LINE_1, LINE_2, UNIT_PICS, UNIT_METERS, LINE_0 } from '@/app/constants/blocks.ts'
+import { BLOCK_COLLECTION_DRAFT, LINE_1, LINE_2, UNIT_PICS, UNIT_METERS, LINE_0, LINE_3 } from '@/app/constants/blocks.ts'
 
 import { checkCRUD } from '@/app/helpers/helpers_checks.ts'
 
@@ -300,8 +325,9 @@ const router = useRouter()
 
 const updateKey = 0
 
-const FIELD_WIDTH_LABEL     = 'w-[300px]'
-const FIELD_WIDTH_CHECK_BOX = 'w-[610px]'
+const FIELD_WIDTH_LABEL          = 'w-[300px]'
+const FIELD_WIDTH_LABEL_PRIORITY = 'w-[198px]'
+const FIELD_WIDTH_CHECK_BOX      = 'w-[610px]'
 
 const isLoading     = ref(false)
 const isFormCorrect = ref(false)
@@ -312,7 +338,7 @@ const calloutShow    = ref(false)       // состояние окна
 const confirmClick   = ref(false)       // определяем для вывода этого callout
 const calloutMessage = ref('')          // определяем показываемое сообщение
 const calloutType    = ref('danger')    // определяем тип callout
-const calloutHandler = () => setInterval(() => (confirmClick.value = false), 5000)
+const calloutHandler = () => setTimeout(() => (confirmClick.value = false), 5000)
 
 // __ Тип для модального окна Сообщений
 const modalInfoType          = ref<IColorTypes>('danger')
@@ -363,8 +389,10 @@ const unit         = ref<IBlockUnit>(UNIT_PICS)
 const kdb          = ref('')
 const line         = ref<IBlockManufLine>(LINE_1)
 const lineAlt      = ref<IBlockManufLine>(LINE_0)
+const lineAlt_2    = ref<IBlockManufLine>(LINE_0)
 const priority     = ref(0)
 const priority_2   = ref(0)
+const priority_3   = ref(0)
 const height       = ref(0)
 const length       = ref(0)
 const productivity = ref(0)
@@ -382,8 +410,10 @@ const fillData = () => {
     kdb.value          = blockCollection.value.kdb ?? ''
     line.value         = blockCollection.value.line !== LINE_0 ? blockCollection.value.line : LINE_1
     lineAlt.value      = blockCollection.value.line_alt ?? LINE_0
+    lineAlt_2.value    = blockCollection.value.line_alt_2 ?? LINE_0
     priority.value     = blockCollection.value.priority
     priority_2.value   = blockCollection.value.priority_2
+    priority_3.value   = blockCollection.value.priority_3
     height.value       = blockCollection.value.height
     length.value       = blockCollection.value.length
     productivity.value = blockCollection.value.productivity
@@ -401,6 +431,7 @@ const verify = {
     productivity,
     priority,
     priority_2,
+    priority_3,
     height,
     length,
     description,
@@ -465,6 +496,14 @@ const rules = {
         integer   : helpers.withMessage(`Поле должно быть целочисленным`, integer),
         // $lazy: true,
     },
+    priority_3  : {
+        $autoDirty: true,
+        minValue  : helpers.withMessage(`Поле должно быть больше или равно 0`, minValue(0)),
+        required  : helpers.withMessage(REQUIRED_MESSAGE, required),
+        numeric   : helpers.withMessage(`Поле должно содержать только цифры`, numeric),
+        integer   : helpers.withMessage(`Поле должно быть целочисленным`, integer),
+        // $lazy: true,
+    },
     height      : {
         $autoDirty: true,
         minValue  : helpers.withMessage(`Поле должно быть больше или равно 1`, minValue(1)),
@@ -518,6 +557,7 @@ const lineCheckboxData = computed<ICheckboxData>(() => ({
     data: [
         { id: 1, name: 'Линия 1', checked: line.value === LINE_1 },
         { id: 2, name: 'Линия 2', checked: line.value === LINE_2 },
+        { id: 3, name: 'Линия 3', checked: line.value === LINE_3 },
     ]
 }))
 
@@ -527,6 +567,17 @@ const lineAltCheckboxData = computed<ICheckboxData>(() => ({
         { id: 0, name: 'Нет', checked: lineAlt.value === LINE_0 },
         { id: 1, name: 'Линия 1', checked: lineAlt.value === LINE_1 },
         { id: 2, name: 'Линия 2', checked: lineAlt.value === LINE_2 },
+        { id: 3, name: 'Линия 3', checked: lineAlt.value === LINE_3 },
+    ]
+}))
+
+const lineAltCheckboxData_2 = computed<ICheckboxData>(() => ({
+    name: 'line_alt_2',
+    data: [
+        { id: 0, name: 'Нет', checked: lineAlt_2.value === LINE_0 },
+        { id: 1, name: 'Линия 1', checked: lineAlt_2.value === LINE_1 },
+        { id: 2, name: 'Линия 2', checked: lineAlt_2.value === LINE_2 },
+        { id: 3, name: 'Линия 3', checked: lineAlt_2.value === LINE_3 },
     ]
 }))
 
@@ -573,6 +624,9 @@ const lineCheckedHandler = (data: ICheckboxDataItem | ICheckboxDataItem[]) => {
             case 2:
                 blockCollection.value.line = LINE_2
                 break
+            case 3:
+                blockCollection.value.line = LINE_3
+                break
             default:
                 blockCollection.value.line = LINE_0
         }
@@ -583,11 +637,14 @@ const lineCheckedHandler = (data: ICheckboxDataItem | ICheckboxDataItem[]) => {
     if (blockCollection.value.line === blockCollection.value.line_alt) {
         blockCollection.value.line_alt = LINE_0
         lineAlt.value                  = blockCollection.value.line_alt
+    } else if (blockCollection.value.line === blockCollection.value.line_alt_2) {
+        blockCollection.value.line_alt_2 = LINE_0
+        lineAlt_2.value                  = blockCollection.value.line_alt_2
     }
 
 }
 
-// __ Обработчик чекбокса на Альтернативной Линии
+// __ Обработчик чекбокса на Альтернативной Линии 1
 const lineAltCheckedHandler = (data: ICheckboxDataItem | ICheckboxDataItem[]) => {
     if (!Array.isArray(data)) {
         switch (data.id) {
@@ -600,18 +657,57 @@ const lineAltCheckedHandler = (data: ICheckboxDataItem | ICheckboxDataItem[]) =>
             case 2:
                 blockCollection.value.line_alt = LINE_2
                 break
+            case 3:
+                blockCollection.value.line_alt = LINE_3
+                break
             default:
                 blockCollection.value.line_alt = LINE_0
         }
         lineAlt.value = blockCollection.value.line_alt
 
         // __ Сбрасываем в default альтернативную линию
-        if (line.value === lineAlt.value) {
+        if (lineAlt.value === line.value) {
+            blockCollection.value.line = LINE_0
+            line.value                 = LINE_0
+        } else if (lineAlt.value === lineAlt_2.value) {
+            blockCollection.value.line_alt_2 = LINE_0
+            lineAlt_2.value                  = LINE_0
+        }
+    }
+}
+
+// __ Обработчик чекбокса на Альтернативной Линии 2
+const lineAltCheckedHandler_2 = (data: ICheckboxDataItem | ICheckboxDataItem[]) => {
+    if (!Array.isArray(data)) {
+        switch (data.id) {
+            case 0:
+                blockCollection.value.line_alt_2 = LINE_0
+                break
+            case 1:
+                blockCollection.value.line_alt_2 = LINE_1
+                break
+            case 2:
+                blockCollection.value.line_alt_2 = LINE_2
+                break
+            case 3:
+                blockCollection.value.line_alt_2 = LINE_3
+                break
+            default:
+                blockCollection.value.line_alt_2 = LINE_0
+        }
+        lineAlt_2.value = blockCollection.value.line_alt_2
+
+        // __ Сбрасываем в default альтернативную линию
+        if (lineAlt_2.value === line.value) {
+            blockCollection.value.line = LINE_0
+            line.value                 = LINE_0
+        } else if (lineAlt_2.value === lineAlt.value) {
             blockCollection.value.line_alt = LINE_0
             lineAlt.value                  = LINE_0
         }
     }
 }
+
 
 // __ Обработчик чекбокса на Единице измерения
 const unitCheckedHandler = (data: ICheckboxDataItem | ICheckboxDataItem[]) => {
@@ -661,8 +757,10 @@ const formSubmit = async () => {
     blockCollection.value.kdb          = kdb.value
     blockCollection.value.line         = line.value
     blockCollection.value.line_alt     = lineAlt.value !== LINE_0 ? lineAlt.value : null
+    blockCollection.value.line_alt_2   = lineAlt.value !== LINE_0 ? (lineAlt_2.value !== LINE_0 ? lineAlt_2.value : null) : null
     blockCollection.value.priority     = priority.value
     blockCollection.value.priority_2   = priority_2.value
+    blockCollection.value.priority_3   = priority_3.value
     blockCollection.value.height       = height.value
     blockCollection.value.length       = length.value
     blockCollection.value.productivity = productivity.value

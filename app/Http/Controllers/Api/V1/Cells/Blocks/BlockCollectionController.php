@@ -83,12 +83,27 @@ class BlockCollectionController extends Controller
                 'active'       => 'required|boolean',
                 'code_1c'      => 'required|string|size:9|unique:block_collections,code_1c',
                 //'code_1c'      => 'required|digits:9',
-                'unit'         => 'required|string|in:' . BlockCollection::UNIT_PIC . ',' . BlockCollection::UNIT_METERS,
+                'unit'         => 'required|string|in:'
+                    . BlockCollection::UNIT_PIC . ','
+                    . BlockCollection::UNIT_METERS,
                 'kdb'          => 'present|nullable|string',
-                'line'         => 'required|integer|in:' . BlockCollection::LINE_1 . ',' . BlockCollection::LINE_2,
-                'line_alt'     => 'present|nullable|integer|in:' . BlockCollection::LINE_1 . ',' . BlockCollection::LINE_2 . ',' . BlockCollection::LINE_0,
+                'line'         => 'required|integer|in:'
+                    . BlockCollection::LINE_1 . ','
+                    . BlockCollection::LINE_2 . ','
+                    . BlockCollection::LINE_3,
+                'line_alt'     => 'present|nullable|integer|in:'
+                    . BlockCollection::LINE_1 . ','
+                    . BlockCollection::LINE_2 . ','
+                    . BlockCollection::LINE_3 . ','
+                    . BlockCollection::LINE_0,
+                'line_alt_2'   => 'present|nullable|integer|in:'
+                    . BlockCollection::LINE_1 . ','
+                    . BlockCollection::LINE_2 . ','
+                    . BlockCollection::LINE_3 . ','
+                    . BlockCollection::LINE_0,
                 'priority'     => 'required|integer',
                 'priority_2'   => 'required|integer',
+                'priority_3'   => 'required|integer',
                 'height'       => 'required|integer',
                 'length'       => 'required|integer',
                 'productivity' => 'required|numeric',
@@ -105,8 +120,10 @@ class BlockCollectionController extends Controller
                 'kdb'          => $data['kdb'],
                 'line'         => $data['line'],
                 'line_alt'     => $data['line_alt'] !== BlockCollection::LINE_0 ? $data['line_alt'] : null,
+                'line_alt_2'   => $data['line_alt_2'] !== BlockCollection::LINE_0 ? $data['line_alt_2'] : null,
                 'priority'     => $data['priority'],
                 'priority_2'   => $data['priority_2'],
+                'priority_3'   => $data['priority_3'],
                 'height'       => $data['height'],
                 'length'       => $data['length'],
                 'productivity' => $data['productivity'],
@@ -141,12 +158,27 @@ class BlockCollectionController extends Controller
                 'active'       => 'required|boolean',
                 'code_1c'      => 'required|string|size:9',
                 //'code_1c'      => 'required|digits:9',
-                'unit'         => 'required|string|in:' . BlockCollection::UNIT_PIC . ',' . BlockCollection::UNIT_METERS,
+                'unit'         => 'required|string|in:'
+                    . BlockCollection::UNIT_PIC . ','
+                    . BlockCollection::UNIT_METERS,
                 'kdb'          => 'present|nullable|string',
-                'line'         => 'required|integer|in:' . BlockCollection::LINE_1 . ',' . BlockCollection::LINE_2,
-                'line_alt'     => 'present|nullable|integer|in:' . BlockCollection::LINE_1 . ',' . BlockCollection::LINE_2 . ',' . BlockCollection::LINE_0,
+                'line'         => 'required|integer|in:'
+                    . BlockCollection::LINE_1 . ','
+                    . BlockCollection::LINE_2 . ','
+                    . BlockCollection::LINE_3,
+                'line_alt'     => 'present|nullable|integer|in:'
+                    . BlockCollection::LINE_1 . ','
+                    . BlockCollection::LINE_2 . ','
+                    . BlockCollection::LINE_3 . ','
+                    . BlockCollection::LINE_0,
+                'line_alt_2'   => 'present|nullable|integer|in:'
+                    . BlockCollection::LINE_1 . ','
+                    . BlockCollection::LINE_2 . ','
+                    . BlockCollection::LINE_3 . ','
+                    . BlockCollection::LINE_0,
                 'priority'     => 'required|integer',
                 'priority_2'   => 'required|integer',
+                'priority_3'   => 'required|integer',
                 'height'       => 'required|integer',
                 'length'       => 'required|integer',
                 'productivity' => 'required|numeric',
@@ -164,8 +196,10 @@ class BlockCollectionController extends Controller
                 'kdb',
                 'line',
                 'line_alt',
+                'line_alt_2',
                 'priority',
                 'priority_2',
+                'priority_3',
                 'height',
                 'length',
                 'productivity',

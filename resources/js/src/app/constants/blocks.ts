@@ -24,15 +24,24 @@ export const START_SHIFT_TIME = '07:30'
 
 
 export const LINE_0      = '0'
-export const LINE_0_TYPE = 'danger'
-export const LINE_1      = '1'
-export const LINE_1_TYPE = 'orange'
-export const LINE_2      = '2'
-export const LINE_2_TYPE = 'indigo'
-
+export const LINE_0_NUM  = 0
 export const LINE_0_NAME = 'Н/Д'
+export const LINE_0_TYPE = 'danger'
+
+export const LINE_1      = '1'
+export const LINE_1_NUM  = 1
 export const LINE_1_NAME = 'Линия 1'
+export const LINE_1_TYPE = 'indigo'
+
+export const LINE_2      = '2'
+export const LINE_2_NUM  = 2
 export const LINE_2_NAME = 'Линия 2'
+export const LINE_2_TYPE = 'orange'
+
+export const LINE_3      = '3'
+export const LINE_3_NUM  = 3
+export const LINE_3_NAME = 'Линия 3'
+export const LINE_3_TYPE = 'success'
 
 export const UNIT        = ''
 export const UNIT_PICS   = 'шт.'
@@ -60,8 +69,10 @@ export const BLOCK_COLLECTION_DRAFT: IBlockCollection = {
     kdb_id      : null,
     line        : LINE_1,
     line_alt    : LINE_0,
+    line_alt_2  : LINE_0,
     priority    : 0,
     priority_2  : 0,
+    priority_3  : 0,
     height      : 0,
     length      : 0,
     productivity: 0,

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+
 //use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -19,6 +20,7 @@ class BlockCollection extends Model
     public const LINE_0 = 0;
     public const LINE_1 = 1;
     public const LINE_2 = 2;
+    public const LINE_3 = 3;
 
     public const UNIT = '';
     public const UNIT_PIC = 'шт.';
@@ -30,8 +32,11 @@ class BlockCollection extends Model
     protected $casts = [
         'active'       => 'boolean',
         'priority'     => 'integer',
+        'priority_2'   => 'integer',
+        'priority_3'   => 'integer',
         'line'         => 'string',
         'line_alt'     => 'string',
+        'line_alt_2'   => 'string',
         'productivity' => 'float',
         'height'       => 'integer',
         'length'       => 'integer',

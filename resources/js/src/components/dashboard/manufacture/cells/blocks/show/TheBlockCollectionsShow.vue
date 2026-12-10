@@ -57,9 +57,11 @@
                             :type="
                                 lineFilter === 0
                                 ? 'primary'
-                                : lineFilter === 1
-                                    ? 'indigo'
-                                    : 'orange'
+                                : lineAltFilter === 1
+                                    ? LINE_1_TYPE
+                                    : lineAltFilter === 2
+                                        ? LINE_2_TYPE
+                                        : LINE_3_TYPE
                             "
                             :width="render.line.width"
                             align="center"
@@ -70,11 +72,11 @@
 
                     </div>
 
-                    <!-- __ Альтернативная Линия -->
+                    <!-- __ Альтернативная Линия 1 -->
                     <div>
                         <AppLabelMultilineTSWrapper :render-object="render.line_alt"/>
                         <!--<AppInputTextTSWrapper v-model="lineAltFilter" :render-object="render.line_alt"/>-->
-                        <!-- __ Фильтр: Альтернативная Линия -->
+                        <!-- __ Фильтр: Альтернативная Линия 1 -->
                         <AppSelectSimpleTS
                             v-if="render.line_alt.show"
                             id="line-alt"
@@ -84,14 +86,44 @@
                                 lineAltFilter === 0
                                 ? 'primary'
                                 : lineAltFilter === 1
-                                    ? 'indigo'
-                                    : 'orange'
+                                    ? LINE_1_TYPE
+                                    : lineAltFilter === 2
+                                        ? LINE_2_TYPE
+                                        : LINE_3_TYPE
                             "
                             :width="render.line_alt.width"
                             align="center"
                             class="mt-[8px]"
                             height="h-[30px]"
                             @change="filterByLineAlt"
+                        />
+
+                    </div>
+
+                    <!-- __ Альтернативная Линия 2 -->
+                    <div>
+                        <AppLabelMultilineTSWrapper :render-object="render.line_alt_2"/>
+                        <!--<AppInputTextTSWrapper v-model="lineAltFilter" :render-object="render.line_alt"/>-->
+                        <!-- __ Фильтр: Альтернативная Линия -->
+                        <AppSelectSimpleTS
+                            v-if="render.line_alt_2.show"
+                            id="line-alt"
+                            :select-data="lineAltSelect_2"
+                            :text-size="render.line_alt_2.headerTextSize"
+                            :type="
+                                lineAltFilter_2 === 0
+                                ? 'primary'
+                                : lineAltFilter === 1
+                                    ? LINE_1_TYPE
+                                    : lineAltFilter === 2
+                                        ? LINE_2_TYPE
+                                        : LINE_3_TYPE
+                            "
+                            :width="render.line_alt_2.width"
+                            align="center"
+                            class="mt-[8px]"
+                            height="h-[30px]"
+                            @change="filterByLineAlt_2"
                         />
 
                     </div>
@@ -106,6 +138,12 @@
                     <div>
                         <AppLabelMultilineTSWrapper :render-object="render.priority_2"/>
                         <AppInputTextTSWrapper v-model="priorityFilter_2" :render-object="render.priority_2"/>
+                    </div>
+
+                    <!-- __ Приоритет изготовления Линия 3 -->
+                    <div>
+                        <AppLabelMultilineTSWrapper :render-object="render.priority_3"/>
+                        <AppInputTextTSWrapper v-model="priorityFilter_3" :render-object="render.priority_3"/>
                     </div>
 
                     <!-- __ Ширина блоков -->
@@ -345,17 +383,23 @@
                     @dblclick="showDocument(blockCollection)"
                 />
 
-                <!-- __ Линия -->
+                <!-- __ Линия основная -->
                 <AppLabelTSWrapper :arg="blockCollection" :render-object="render.line"/>
 
-                <!-- __ Альтернативная Линия -->
+                <!-- __ Альтернативная Линия 1 -->
                 <AppLabelTSWrapper :arg="blockCollection" :render-object="render.line_alt"/>
+
+                <!-- __ Альтернативная Линия 2 -->
+                <AppLabelTSWrapper :arg="blockCollection" :render-object="render.line_alt_2"/>
 
                 <!-- __ Приоритет изготовления Линия 1 -->
                 <AppLabelTSWrapper :arg="blockCollection" :render-object="render.priority"/>
 
                 <!-- __ Приоритет изготовления Линия 2 -->
                 <AppLabelTSWrapper :arg="blockCollection" :render-object="render.priority_2"/>
+
+                <!-- __ Приоритет изготовления Линия 3 -->
+                <AppLabelTSWrapper :arg="blockCollection" :render-object="render.priority_3"/>
 
                 <!-- __ Ширина -->
                 <AppLabelTSWrapper :arg="blockCollection" :render-object="render.width"/>
@@ -442,14 +486,20 @@
                         <!-- __ Линия -->
                         <AppLabelTSWrapper :arg="blockCollection" :render-object="render.line" c="italic"/>
 
-                        <!-- __ Альтернативная Линия -->
+                        <!-- __ Альтернативная Линия 1 -->
                         <AppLabelTSWrapper :arg="blockCollection" :render-object="render.line_alt" c="italic"/>
+
+                        <!-- __ Альтернативная Линия 2 -->
+                        <AppLabelTSWrapper :arg="blockCollection" :render-object="render.line_alt_2" c="italic"/>
 
                         <!-- __ Приоритет изготовления -->
                         <AppLabelTSWrapper :arg="blockCollection" :render-object="render.priority" c="italic"/>
 
                         <!-- __ Приоритет изготовления Линии 2 -->
                         <AppLabelTSWrapper :arg="blockCollection" :render-object="render.priority_2" c="italic"/>
+
+                        <!-- __ Приоритет изготовления Линии 3 -->
+                        <AppLabelTSWrapper :arg="blockCollection" :render-object="render.priority_3" c="italic"/>
 
                         <!-- __ Ширина -->
                         <AppLabelTSWrapper :arg="[blockCollection, block]" :render-object="render.width_block" c="italic"/>
@@ -538,20 +588,30 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted, reactive, ref, computed, watch } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 
-import type {
-    IRenderData, ISelectData, ISelectDataItem, IBlockCollection, IBlockDocument, IBlock, IColorTypes,
-} from '@/types'
+import type { IBlock, IBlockCollection, IBlockDocument, IBlockManufLine, IColorTypes, IRenderData, ISelectData, ISelectDataItem, } from '@/types'
 
 import { useBlocksStore } from '@/stores/BlocksStore.ts'
 import { useUserStore } from '@/stores/UserStore'
 
 import { DEBUG } from '@/app/constants/common.ts'
-import { LINE_0, LINE_1, LINE_1_NAME, LINE_2, LINE_2_NAME, UNIT_METERS } from '@/app/constants/blocks.ts'
+import {
+    LINE_0,
+    LINE_0_TYPE,
+    LINE_1,
+    LINE_1_NAME,
+    LINE_1_TYPE,
+    LINE_2,
+    LINE_2_NAME,
+    LINE_2_TYPE,
+    LINE_3,
+    LINE_3_NAME,
+    LINE_3_TYPE,
+    UNIT_METERS
+} from '@/app/constants/blocks.ts'
 
-import AppLabelMultilineTSWrapper
-    from '@/components/dashboard/manufacture/cells/components/AppLabelMultilineTSWrapper.vue'
+import AppLabelMultilineTSWrapper from '@/components/dashboard/manufacture/cells/components/AppLabelMultilineTSWrapper.vue'
 import AppLabelTSWrapper from '@/components/dashboard/manufacture/cells/components/AppLabelTSWrapper.vue'
 import AppInputTextTSWrapper from '@/components/dashboard/manufacture/cells/components/AppInputTextTSWrapper.vue'
 import AppSelectSimpleTS from '@/components/ui/selects/AppSelectSimpleTS.vue'
@@ -559,7 +619,6 @@ import AppLabelTS from '@/components/ui/labels/AppLabelTS.vue'
 import AppLabelMultiLineTS from '@/components/ui/labels/AppLabelMultiLineTS.vue'
 import BlockDesignDocumentAsync from '@/components/dashboard/manufacture/shared/block_design/BlockDesignDocumentAsync.vue'
 // import AppRGBPickerModalTS from '@/components/ui/pickers/AppRGBPickerModalTS.vue'
-
 // __ Loader
 import { useLoading } from 'vue-loading-overlay'
 import { loaderHandler } from '@/app/helpers/helpers_render.ts'
@@ -610,6 +669,47 @@ const DATA_ALIGN           = 'left'
 // const DEFAULT_WIDTH_BOOL = 'w-[70px]'
 // const DEFAULT_WIDTH_DATE = 'w-[100px]'
 // const DATA_ALIGN_DEFAULT = 'center'
+
+const getPriorityType = (blockCollection: IBlockCollection, line: IBlockManufLine): IColorTypes => {
+    if (blockCollection && blockCollection.own) {
+
+        let compareLine
+
+        if (line === LINE_1) {
+            if (!blockCollection.line || blockCollection.line === LINE_0) {
+                return 'danger'
+            }
+
+            compareLine = blockCollection.line
+
+
+        } else if (line === LINE_2) {
+            compareLine = blockCollection.line_alt
+
+        } else if (line === LINE_3) {
+            compareLine = blockCollection.line_alt_2
+
+        }
+
+        if (compareLine === LINE_1 && blockCollection.priority === 0) {
+            return 'danger'
+        }
+        if (compareLine === LINE_2 && blockCollection.priority_2 === 0) {
+            return 'danger'
+        }
+        if (compareLine === LINE_3 && blockCollection.priority_3 === 0) {
+            return 'danger'
+        }
+
+        return DEFAULT_TYPE
+    }
+
+
+    // if (blockCollection && blockCollection.priority !== 0) return DEFAULT_TYPE
+    // if (!blockCollection || !blockCollection.own || blockCollection.priority !== 0) return DEFAULT_TYPE
+    // return 'danger'
+    return DEFAULT_TYPE
+}
 
 const render: IRenderData = reactive({
     collapsed              : {
@@ -769,9 +869,11 @@ const render: IRenderData = reactive({
         dataType      : () => DATA_TYPE,
         type          : (blockCollection: IBlockCollection) => {
             if (!blockCollection || !blockCollection.own) return DEFAULT_TYPE
-            if (!blockCollection.line) return 'danger'
-            if (blockCollection.line === LINE_2) return 'orange'
-            return 'indigo'
+            if (!blockCollection.line) return LINE_0_TYPE
+            if (blockCollection.line === LINE_1) return LINE_1_TYPE
+            if (blockCollection.line === LINE_2) return LINE_2_TYPE
+            if (blockCollection.line === LINE_3) return LINE_3_TYPE
+            return DEFAULT_TYPE
         },
         headerTextSize: HEADER_TEXT_SIZE,
         dataTextSize  : DATA_TEXT_SIZE,
@@ -781,12 +883,13 @@ const render: IRenderData = reactive({
         data          : (blockCollection: IBlockCollection) => {
             if (blockCollection.line === LINE_1) return LINE_1_NAME
             if (blockCollection.line === LINE_2) return LINE_2_NAME
+            if (blockCollection.line === LINE_3) return LINE_3_NAME
             return ''
         },
     },
     line_alt               : {
         id            : () => 'line-alt-search',
-        header        : ['Альт.', 'линия'],
+        header        : ['Альт.', 'линия 1'],
         width         : 'w-[70px]',
         height        : DEFAULT_HEIGHT,
         show          : true,
@@ -794,8 +897,9 @@ const render: IRenderData = reactive({
         dataType      : () => DATA_TYPE,
         type          : (blockCollection: IBlockCollection) => {
             if (!blockCollection || !blockCollection.own || !blockCollection.line_alt) return DEFAULT_TYPE
-            if (blockCollection.line_alt === LINE_1) return 'indigo'
-            if (blockCollection.line_alt === LINE_2) return 'orange'
+            if (blockCollection.line_alt === LINE_1) return LINE_1_TYPE
+            if (blockCollection.line_alt === LINE_2) return LINE_2_TYPE
+            if (blockCollection.line_alt === LINE_3) return LINE_3_TYPE
             return DEFAULT_TYPE
         },
         headerTextSize: HEADER_TEXT_SIZE,
@@ -806,6 +910,34 @@ const render: IRenderData = reactive({
         data          : (blockCollection: IBlockCollection) => {
             if (blockCollection.line_alt === LINE_1) return LINE_1_NAME
             if (blockCollection.line_alt === LINE_2) return LINE_2_NAME
+            if (blockCollection.line_alt === LINE_3) return LINE_3_NAME
+            return ''
+        },
+    },
+    line_alt_2             : {
+        id            : () => 'line-alt-2-search',
+        header        : ['Альт.', 'линия 2'],
+        width         : 'w-[70px]',
+        height        : DEFAULT_HEIGHT,
+        show          : true,
+        headerType    : () => HEADER_TYPE,
+        dataType      : () => DATA_TYPE,
+        type          : (blockCollection: IBlockCollection) => {
+            if (!blockCollection || !blockCollection.own || !blockCollection.line_alt_2) return DEFAULT_TYPE
+            if (blockCollection.line_alt_2 === LINE_1) return LINE_1_TYPE
+            if (blockCollection.line_alt_2 === LINE_2) return LINE_2_TYPE
+            if (blockCollection.line_alt_2 === LINE_3) return LINE_3_TYPE
+            return DEFAULT_TYPE
+        },
+        headerTextSize: HEADER_TEXT_SIZE,
+        dataTextSize  : DATA_TEXT_SIZE,
+        headerAlign   : HEADER_ALIGN,
+        dataAlign     : 'center',
+        placeholder   : '🔍АЛ2..',
+        data          : (blockCollection: IBlockCollection) => {
+            if (blockCollection.line_alt_2 === LINE_1) return LINE_1_NAME
+            if (blockCollection.line_alt_2 === LINE_2) return LINE_2_NAME
+            if (blockCollection.line_alt_2 === LINE_3) return LINE_3_NAME
             return ''
         },
     },
@@ -817,15 +949,12 @@ const render: IRenderData = reactive({
         show          : true,
         headerType    : () => HEADER_TYPE,
         dataType      : () => DATA_TYPE,
-        type          : (blockCollection: IBlockCollection) => {
-            if (!blockCollection || !blockCollection.own || blockCollection.priority !== 0) return DEFAULT_TYPE
-            return 'danger'
-        },
+        type          : (blockCollection: IBlockCollection) => getPriorityType(blockCollection, LINE_1),
         headerTextSize: HEADER_TEXT_SIZE,
         dataTextSize  : DATA_TEXT_SIZE,
         headerAlign   : HEADER_ALIGN,
         dataAlign     : 'center',
-        placeholder   : '🔍Пр-т...',
+        placeholder   : '🔍Пр 1...',
         data          : (blockCollection: IBlockCollection) => blockCollection.priority.toString()
     },
     priority_2             : {
@@ -836,16 +965,29 @@ const render: IRenderData = reactive({
         show          : true,
         headerType    : () => HEADER_TYPE,
         dataType      : () => DATA_TYPE,
-        type          : (blockCollection: IBlockCollection) => {
-            if (!blockCollection || !blockCollection.own || blockCollection.priority_2 !== 0) return DEFAULT_TYPE
-            return 'danger'
-        },
+        type          : (blockCollection: IBlockCollection) => getPriorityType(blockCollection, LINE_2),
         headerTextSize: HEADER_TEXT_SIZE,
         dataTextSize  : DATA_TEXT_SIZE,
         headerAlign   : HEADER_ALIGN,
         dataAlign     : 'center',
-        placeholder   : '🔍Пр-т...',
+        placeholder   : '🔍Пр 2...',
         data          : (blockCollection: IBlockCollection) => blockCollection.priority_2.toString()
+    },
+    priority_3             : {
+        id            : () => 'priority-3-search',
+        header        : ['Приори-', 'тет Л.3'],
+        width         : 'w-[60px]',
+        height        : DEFAULT_HEIGHT,
+        show          : true,
+        headerType    : () => HEADER_TYPE,
+        dataType      : () => DATA_TYPE,
+        type          : (blockCollection: IBlockCollection) => getPriorityType(blockCollection, LINE_3),
+        headerTextSize: HEADER_TEXT_SIZE,
+        dataTextSize  : DATA_TEXT_SIZE,
+        headerAlign   : HEADER_ALIGN,
+        dataAlign     : 'center',
+        placeholder   : '🔍Пр 3...',
+        data          : (blockCollection: IBlockCollection) => blockCollection.priority_3.toString()
     },
     width                  : {
         id            : () => 'width-search',
@@ -1152,6 +1294,7 @@ const unitFilter         = ref('')
 const kdbFilter          = ref('')
 const priorityFilter     = ref('')
 const priorityFilter_2   = ref('')
+const priorityFilter_3   = ref('')
 const widthFilter        = ref('')
 const lengthFilter       = ref('')
 const heightFilter       = ref('')
@@ -1159,6 +1302,7 @@ const productivityFilter = ref('')
 const descriptionFilter  = ref('')
 const lineFilter         = ref(0)
 const lineAltFilter      = ref(0)
+const lineAltFilter_2    = ref(0)
 const activeFilter       = ref(0)
 const ownFilter          = ref(0)
 const shownFilter        = ref(1)
@@ -1189,6 +1333,7 @@ const lineSelect: ISelectData = {
         { id: 0, name: 'Все', selected: lineFilter.value === 0, disabled: false },
         { id: 1, name: 'Линия 1', selected: lineFilter.value === 1, disabled: false },
         { id: 2, name: 'Линия 2', selected: lineFilter.value === 2, disabled: false },
+        { id: 3, name: 'Линия 3', selected: lineFilter.value === 3, disabled: false },
     ],
 }
 
@@ -1198,6 +1343,17 @@ const lineAltSelect: ISelectData = {
         { id: 0, name: 'Все', selected: lineAltFilter.value === 0, disabled: false },
         { id: 1, name: 'Линия 1', selected: lineAltFilter.value === 1, disabled: false },
         { id: 2, name: 'Линия 2', selected: lineAltFilter.value === 2, disabled: false },
+        { id: 3, name: 'Линия 3', selected: lineAltFilter.value === 3, disabled: false },
+    ],
+}
+
+const lineAltSelect_2: ISelectData = {
+    name: 'line_alt_2',
+    data: [
+        { id: 0, name: 'Все', selected: lineAltFilter.value === 0, disabled: false },
+        { id: 1, name: 'Линия 1', selected: lineAltFilter_2.value === 1, disabled: false },
+        { id: 2, name: 'Линия 2', selected: lineAltFilter_2.value === 2, disabled: false },
+        { id: 2, name: 'Линия 3', selected: lineAltFilter_2.value === 3, disabled: false },
     ],
 }
 
@@ -1212,20 +1368,22 @@ const shownSelect: ISelectData = {
 
 
 // __ Обрабатываем селекты
-const filterByActive  = (value: ISelectDataItem) => {
+const filterByActive    = (value: ISelectDataItem) => {
     activeFilter.value = value.id
 }
-const filterByOwn     = (value: ISelectDataItem) => {
+const filterByOwn       = (value: ISelectDataItem) => {
     ownFilter.value = value.id
 }
-const filterByLine    = (value: ISelectDataItem) => {
+const filterByLine      = (value: ISelectDataItem) => {
     lineFilter.value = value.id
 }
-const filterByLineAlt = (value: ISelectDataItem) => {
+const filterByLineAlt   = (value: ISelectDataItem) => {
     lineAltFilter.value = value.id
 }
-
-const filterByShown = (value: ISelectDataItem) => {
+const filterByLineAlt_2 = (value: ISelectDataItem) => {
+    lineAltFilter_2.value = value.id
+}
+const filterByShown     = (value: ISelectDataItem) => {
     shownFilter.value = value.id
 }
 
@@ -1239,12 +1397,14 @@ const resetFilters = () => {
     kdbFilter.value         = ''
     priorityFilter.value    = ''
     priorityFilter_2.value  = ''
+    priorityFilter_3.value  = ''
     heightFilter.value      = ''
     widthFilter.value       = ''
     lengthFilter.value      = ''
     descriptionFilter.value = ''
     lineFilter.value        = 0
     lineAltFilter.value     = 0
+    lineAltFilter_2.value   = 0
     activeFilter.value      = 0
     ownFilter.value         = 0
     shownFilter.value       = 1
@@ -1308,6 +1468,7 @@ const getBlockCollections = async () => {
             unit        : blockCollection.unit ?? '',
             description : blockCollection.description ?? '',
             line_alt    : blockCollection.line_alt ?? LINE_0,
+            line_alt_2  : blockCollection.line_alt_2 ?? LINE_0,
             can_edit    : true,
             collapsed   : true,
             substitution: blockCollection.blocks.some(block => block.substitution)
@@ -1351,6 +1512,7 @@ const blockCollectionsRender = computed<IBlockCollection[]>(() => {
     const kdbFilterSearch         = kdbFilter.value.toLowerCase()
     const priorityFilterSearch    = priorityFilter.value.toLowerCase()
     const priorityFilterSearch_2  = priorityFilter_2.value.toLowerCase()
+    const priorityFilterSearch_3  = priorityFilter_3.value.toLowerCase()
     const heightFilterSearch      = heightFilter.value.toLowerCase()
     const lengthFilterSearch      = lengthFilter.value.toLowerCase()
     const descriptionFilterSearch = descriptionFilter.value.toLowerCase()
@@ -1382,6 +1544,7 @@ const blockCollectionsRender = computed<IBlockCollection[]>(() => {
             if (kdbFilterSearch && !blockCollection.kdb!.toLowerCase().includes(kdbFilterSearch)) return false
             if (priorityFilterSearch && !blockCollection.priority.toString().toLowerCase().includes(priorityFilterSearch)) return false
             if (priorityFilterSearch_2 && !blockCollection.priority_2.toString().toLowerCase().includes(priorityFilterSearch_2)) return false
+            if (priorityFilterSearch_3 && !blockCollection.priority_3.toString().toLowerCase().includes(priorityFilterSearch_3)) return false
             if (heightFilterSearch && !blockCollection.height.toString().toLowerCase().includes(heightFilterSearch)) return false
             if (lengthFilterSearch && !blockCollection.length.toString().toLowerCase().includes(lengthFilterSearch)) return false
             if (descriptionFilterSearch && !blockCollection.description!.toString().toLowerCase().includes(descriptionFilterSearch)) return false
@@ -1394,9 +1557,15 @@ const blockCollectionsRender = computed<IBlockCollection[]>(() => {
 
             if (lineFilter.value === 1 && blockCollection.line !== LINE_1) return false
             if (lineFilter.value === 2 && blockCollection.line !== LINE_2) return false
+            if (lineFilter.value === 3 && blockCollection.line !== LINE_3) return false
 
             if (lineAltFilter.value === 1 && blockCollection.line_alt !== LINE_1) return false
             if (lineAltFilter.value === 2 && blockCollection.line_alt !== LINE_2) return false
+            if (lineAltFilter.value === 3 && blockCollection.line_alt !== LINE_3) return false
+
+            if (lineAltFilter_2.value === 1 && blockCollection.line_alt_2 !== LINE_1) return false
+            if (lineAltFilter_2.value === 2 && blockCollection.line_alt_2 !== LINE_2) return false
+            if (lineAltFilter_2.value === 3 && blockCollection.line_alt_2 !== LINE_3) return false
 
             return true
         })
