@@ -213,7 +213,7 @@ const tabs = reactive({} as Record<string, ITab>)
 const setTabs = () => {
     const nextTabs: Record<string, ITab> = {
         common: {
-            id         : 1,
+            id         : 0,
             shown      : false,
             name       : ['Общие', 'данные'],
             typePassive: 'warning',
