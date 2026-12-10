@@ -219,6 +219,44 @@
                 class="header-item"
             />
 
+
+            <div>
+                <!-- __ Альтернативная СМ 3 -->
+                <AppLabelMultiLine
+                    v-if="render.fabricAltMachine_3.show"
+                    :text="render.fabricAltMachine_3.header"
+                    :type="typeof render.fabricAltMachine_3.type === 'function' ? render.fabricAltMachine_3.type(true) : render.fabricAltMachine_3.type"
+                    :width="render.fabricAltMachine_3.width"
+                    :align="render.fabricAltMachine_3.headerAlign"
+                    :text-size="render.fabricAltMachine_3.headerTextSize"
+                    class="header-item"
+                />
+
+                <!-- Верстка  -->
+                <div class="mt-2"></div>
+
+                <!-- __ Фильтр: Альтернативная СМ 3 -->
+                <AppSelectSimple
+                    :select-data="mainMachine"
+                    :type="typeof render.fabricAltMachine_3.type === 'function' ? render.fabricAltMachine_3.type(true) : render.fabricAltMachine_3.type"
+                    :width="render.fabricAltMachine_3.width"
+                    :text-size="render.fabricAltMachine_3.headerTextSize"
+                    @change="filterByMachine($event, 3)"
+                />
+            </div>
+
+            <!-- __ Схема игл Альтернативной СМ 3 -->
+            <AppLabelMultiLine
+                v-if="render.fabricAltMachineSchema_3.show"
+                :text="render.fabricAltMachineSchema_3.header"
+                :type="typeof render.fabricAltMachineSchema_3.type === 'function' ? render.fabricAltMachineSchema_3.type(true) : render.fabricAltMachineSchema_3.type"
+                :width="render.fabricAltMachineSchema_3.width"
+                :align="render.fabricAltMachineSchema_3.headerAlign"
+                :text-size="render.fabricAltMachineSchema_3.headerTextSize"
+                class="header-item"
+            />
+
+
             <!-- __ Описание -->
             <AppLabelMultiLine
                 v-if="render.description.show"
@@ -381,6 +419,26 @@
                     :width="render.fabricAltMachineSchema_2.width"
                     :align="render.fabricAltMachineSchema_2.dataAlign"
                     :text-size="render.fabricAltMachineSchema_2.dataTextSize"
+                />
+
+                <!-- __ Альтернативная СМ 3 -->
+                <AppLabel
+                    v-if="render.fabricAltMachine_3.show"
+                    :text="render.fabricAltMachine_3.data!(fabricPicture)"
+                    :type="typeof render.fabricAltMachine_3.type === 'function' ? render.fabricAltMachine_3.type(false, fabricPicture) : render.fabricAltMachine_3.type"
+                    :width="render.fabricAltMachine_3.width"
+                    :align="render.fabricAltMachine_3.dataAlign"
+                    :text-size="render.fabricAltMachine_3.dataTextSize"
+                />
+
+                <!-- __ Схема игл Альтернативной СМ 3 -->
+                <AppLabel
+                    v-if="render.fabricAltMachineSchema_3.show"
+                    :text="render.fabricAltMachineSchema_3.data!(fabricPicture)"
+                    :type="typeof render.fabricAltMachineSchema_3.type === 'function' ? render.fabricAltMachineSchema_3.type(false, fabricPicture) : render.fabricAltMachineSchema_3.type"
+                    :width="render.fabricAltMachineSchema_3.width"
+                    :align="render.fabricAltMachineSchema_3.dataAlign"
+                    :text-size="render.fabricAltMachineSchema_3.dataTextSize"
                 />
 
                 <!-- __ Описание -->
@@ -601,7 +659,7 @@ const render: IRenderData = reactive({
         header: ['Альтернат.', 'СМ 2'],
         width: 'w-[90px]',
         show: true,
-        title: 'Альтернат. СМ 1',
+        title: 'Альтернат. СМ 2',
         headerAlign: HEADER_ALIGN,
         dataAlign: DATA_ALIGN,
         headerTextSize: HEADER_TEXT_SIZE,
@@ -620,6 +678,30 @@ const render: IRenderData = reactive({
         dataTextSize: DATA_TEXT_SIZE,
         type: (flag = false, fabricPicture) => flag ? 'warning' : fabricPicture?.machines.fabricAltMachine_2.schema.id ? 'warning' : 'dark',
         data: (fabricPicture) => fabricPicture.machines.fabricAltMachine_2.schema.id ? fabricPicture.machines.fabricAltMachine_2.schema.schema : '',
+    },
+    fabricAltMachine_3: {
+        header: ['Альтернат.', 'СМ 3'],
+        width: 'w-[90px]',
+        show: true,
+        title: 'Альтернат. СМ 3',
+        headerAlign: HEADER_ALIGN,
+        dataAlign: DATA_ALIGN,
+        headerTextSize: HEADER_TEXT_SIZE,
+        dataTextSize: DATA_TEXT_SIZE,
+        type: (flag = false, fabricPicture) => flag ? 'stone' : fabricPicture?.machines.fabricAltMachine_3.machine.id ? 'stone' : 'dark',
+        data: (fabricPicture) => fabricPicture.machines.fabricAltMachine_3.machine.id ? fabricPicture.machines.fabricAltMachine_3.machine.short_name : '',
+    },
+    fabricAltMachineSchema_3: {
+        header: ['Схема игл', 'альтерн. СМ 3'],
+        width: 'w-[90px]',
+        show: true,
+        title: 'Схема игл альтернативной. СМ 3',
+        headerAlign: HEADER_ALIGN,
+        dataAlign: DATA_ALIGN,
+        headerTextSize: HEADER_TEXT_SIZE,
+        dataTextSize: DATA_TEXT_SIZE,
+        type: (flag = false, fabricPicture) => flag ? 'stone' : fabricPicture?.machines.fabricAltMachine_3.schema.id ? 'stone' : 'dark',
+        data: (fabricPicture) => fabricPicture.machines.fabricAltMachine_3.schema.id ? fabricPicture.machines.fabricAltMachine_3.schema.schema : '',
     },
     description: {
         header: ['Описание', 'рисунка'],
@@ -643,6 +725,7 @@ const statusFilter = ref(1)
 const mainMachineFilter = ref(0)
 const altMachineFilter_1 = ref(0)
 const altMachineFilter_2 = ref(0)
+const altMachineFilter_3 = ref(0)
 
 // __ Селект для статуса
 const statusSelectData: ISelectData = {
@@ -696,6 +779,9 @@ const filterByMachine = (event: ISelectDataItem, machineOrder: number /* 0 - о�
             break
         case 2:
             altMachineFilter_2.value = event.id
+            break
+        case 2:
+            altMachineFilter_3.value = event.id
             break
     }
 }
