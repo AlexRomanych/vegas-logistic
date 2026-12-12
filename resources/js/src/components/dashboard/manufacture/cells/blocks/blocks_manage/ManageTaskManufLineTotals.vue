@@ -46,7 +46,7 @@
         />
 
         <template v-if="!short">
-            <!-- __ Количество + Трудозатраты Стол 1 -->
+            <!-- __ Количество + Трудозатраты Линия 1 -->
             <ManageItemDataLabel
                 :align="TOTAL_ITEMS_ALIGN"
                 :amount="amountAndTime[BLOCK_MANUF_LINES.LINE_1].amount"
@@ -57,13 +57,24 @@
                 :width="TOTAL_ITEMS_WIDTH"
             />
 
-            <!-- __ Количество + Трудозатраты Стол 2 -->
+            <!-- __ Количество + Трудозатраты Линия 2 -->
             <ManageItemDataLabel
                 :align="TOTAL_ITEMS_ALIGN"
                 :amount="amountAndTime[BLOCK_MANUF_LINES.LINE_2].amount"
                 :height="TOTAL_ITEMS_HEIGHT"
                 :text-size="TOTAL_ITEMS_TEXT_SIZE"
                 :time="amountAndTime[BLOCK_MANUF_LINES.LINE_2].time"
+                :type="TOTAL_ITEMS_TYPE"
+                :width="TOTAL_ITEMS_WIDTH"
+            />
+
+            <!-- __ Количество + Трудозатраты Линия 3 -->
+            <ManageItemDataLabel
+                :align="TOTAL_ITEMS_ALIGN"
+                :amount="amountAndTime[BLOCK_MANUF_LINES.LINE_3].amount"
+                :height="TOTAL_ITEMS_HEIGHT"
+                :text-size="TOTAL_ITEMS_TEXT_SIZE"
+                :time="amountAndTime[BLOCK_MANUF_LINES.LINE_3].time"
                 :type="TOTAL_ITEMS_TYPE"
                 :width="TOTAL_ITEMS_WIDTH"
             />

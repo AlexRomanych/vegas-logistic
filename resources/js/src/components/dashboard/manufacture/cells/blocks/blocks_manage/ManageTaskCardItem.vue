@@ -76,6 +76,17 @@
             text="2"
         />
 
+        <!-- __ Линия 3 -->
+        <AppLabelTS
+            :align="DEFAULT_ALIGN"
+            :rounded="DEFAULT_ROUNDED"
+            :text-size="DEFAULT_TEXT_SIZE"
+            :type="getTypeForManufLine(BLOCK_MANUF_LINES.LINE_3)"
+            :width="renderData.line.width"
+            class="field"
+            text="3"
+        />
+
         <!-- __ Неопознанные -->
         <AppLabelTS
             :align="DEFAULT_ALIGN"

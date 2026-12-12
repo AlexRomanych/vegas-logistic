@@ -70,6 +70,7 @@
                                     :sort-table_0="sortLine_0"
                                     :sort-table_1="sortLine_1"
                                     :sort-table_2="sortLine_2"
+                                    :sort-table_3="sortLine_3"
                                     :sort-textile="sortTextile"
                                     :sort-time="sortTime"
                                     :sort-tkch="sortTkch"
@@ -337,6 +338,7 @@ const sortPosition = ref<IBlockTaskCardSort>('none')
 const sortName     = ref<IBlockTaskCardSort>('none')
 const sortLine_1   = ref<IBlockTaskCardSort>('none')
 const sortLine_2   = ref<IBlockTaskCardSort>('none')
+const sortLine_3   = ref<IBlockTaskCardSort>('none')
 const sortLine_0   = ref<IBlockTaskCardSort>('none')
 const sortTextile  = ref<IBlockTaskCardSort>('none')
 const sortKant     = ref<IBlockTaskCardSort>('none')
@@ -613,6 +615,9 @@ const moveToPanel = (activePanel: IBlockLinesPanel, blockType: string) => {
             case BLOCK_MANUF_LINES.LINE_2:
                 compareValue = sourceArray[i].manuf_line === BLOCK_MANUF_LINES.LINE_2
                 break
+            case BLOCK_MANUF_LINES.LINE_3:
+                compareValue = sourceArray[i].manuf_line === BLOCK_MANUF_LINES.LINE_3
+                break
             case BLOCK_MANUF_LINES.LINE_0:
                 compareValue = sourceArray[i].manuf_line === BLOCK_MANUF_LINES.LINE_0
                 break
@@ -687,6 +692,7 @@ const changeSortDirection = (sortDirection: IBlockTaskCardSort) => {
     sortName.value     = 'none'
     sortLine_1.value   = 'none'
     sortLine_2.value   = 'none'
+    sortLine_3.value   = 'none'
     sortLine_0.value   = 'none'
     sortTextile.value  = 'none'
     sortKant.value     = 'none'
@@ -742,6 +748,10 @@ const sortConfigs: Record<string, SortConfig> = {
     [BLOCK_MANUF_LINES.LINE_2]: {
         type    : 'boolean',
         getValue: (item) => item.manuf_line === BLOCK_MANUF_LINES.LINE_2
+    },
+    [BLOCK_MANUF_LINES.LINE_3]: {
+        type    : 'boolean',
+        getValue: (item) => item.manuf_line === BLOCK_MANUF_LINES.LINE_3
     },
     [BLOCK_MANUF_LINES.LINE_0]: {
         type    : 'boolean',
@@ -800,6 +810,10 @@ const sortByField = (panel: IBlockLinesPanel, configKey: string) => {
         case BLOCK_MANUF_LINES.LINE_2:
             sortLine_2.value = changeSortDirection(sortLine_2.value)
             direction        = sortLine_2.value
+            break
+        case BLOCK_MANUF_LINES.LINE_3:
+            sortLine_3.value = changeSortDirection(sortLine_3.value)
+            direction        = sortLine_3.value
             break
         case BLOCK_MANUF_LINES.LINE_0:
             sortLine_0.value = changeSortDirection(sortLine_0.value)

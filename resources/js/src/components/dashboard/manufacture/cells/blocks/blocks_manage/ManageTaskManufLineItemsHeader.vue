@@ -89,6 +89,18 @@
             @click="emits('sortByField', 'line_2')"
         />
 
+        <!-- __ Линия 3 -->
+        <AppLabelTS
+            :align="DEFAULT_ALIGN"
+            :rounded="DEFAULT_ROUNDED"
+            :text-size="DEFAULT_TEXT_SIZE"
+            :type="getPositionBySort(sortLine_2)"
+            :width="renderData.line.width"
+            class="field"
+            text="3"
+            @click="emits('sortByField', 'line_3')"
+        />
+
         <!-- __ Неопознанные -->
         <AppLabelTS
             :align="DEFAULT_ALIGN"
@@ -137,6 +149,7 @@ interface IProps {
     sortName?: IBlockTaskCardSort
     sortLine_1?: IBlockTaskCardSort
     sortLine_2?: IBlockTaskCardSort
+    sortLine_3?: IBlockTaskCardSort
     sortLine_0?: IBlockTaskCardSort
     sortTextile?: IBlockTaskCardSort
     sortOrder?: IBlockTaskCardSort
@@ -154,6 +167,7 @@ const props = withDefaults(defineProps<IProps>(), {
     sortName    : 'none',
     sortLine_1  : 'none',
     sortLine_2  : 'none',
+    sortLine_3  : 'none',
     sortLine_0  : 'none',
     sortAmount  : 'none',
     sortSquare  : 'none',

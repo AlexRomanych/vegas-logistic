@@ -295,9 +295,11 @@ export interface IBlockTaskLineBlockCollection {
     length: number
     manuf_line: IBlockManufLine
     manuf_line_alt: IBlockManufLine
+    manuf_line_alt_2: IBlockManufLine
     name: string
     priority_1: number
     priority_2: number
+    priority_3: number
     productivity: number
     unit: string
 }
@@ -414,7 +416,7 @@ export type IBlockLineSetData = { id: number, line: IBlockManufLine }
 // --- ------------------------------------------------------------
 // __ Типы панелей меню в карточке Заказа в Пошиве в календаре
 export type IBlockLinesPanel = 'left' | 'right'
-export type IBlockManufLinesPanel = typeof LINE_1 | typeof LINE_2 | typeof LINE_0
+export type IBlockManufLinesPanel = typeof LINE_1 | typeof LINE_2 | typeof LINE_3 | typeof LINE_0
 // --- ------------------------------------------------------------
 
 // --- ------------------------------------------------------------

@@ -95,6 +95,23 @@
             :width="render.amount.width"
         />
 
+        <!-- __ Количество + Трудозатраты Линия 3 -->
+        <ManageItemDataLabel
+            v-if="globalBlockTaskFullDaysShow"
+            :align="render.amount.align"
+            :amount="amountAndTime[BLOCK_MANUF_LINES.LINE_3].amount"
+            :square="amountAndTime[BLOCK_MANUF_LINES.LINE_3].square"
+            :class="animatedClass"
+            :color="color"
+            :height="dataHeight"
+            :text-size="render.amount.textSize"
+            :time="amountAndTime[BLOCK_MANUF_LINES.LINE_3].time"
+            :time-show="globalBlockTaskTimesShow"
+            :square-show="globalBlockTaskBlockInSquare"
+            :type="render.amount.type"
+            :width="render.amount.width"
+        />
+
         <!-- __ Количество + Трудозатраты Неопознанные -->
         <ManageItemDataLabel
             v-if="globalBlockTaskFullDaysShow"

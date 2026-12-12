@@ -45,10 +45,10 @@
                              class="flex flex-col flex-1 bg-slate-800 rounded-lg overflow-hidden max-w-fit"
                              @click="activePanel = panel"
                         >
-                            <!-- __ Название Стола -->
+                            <!-- __ Название Линии -->
                             <AppLabelTS
                                 :text="getTableName(panel).toUpperCase()"
-                                :type="panel === LINE_0_PANEL_ID ? 'danger' : panel === LINE_1_PANEL_ID ? 'indigo' : 'orange'"
+                                :type="getTableNameType(panel)"
                                 align="center"
                                 rounded="4"
                                 text-size="mini"
@@ -56,7 +56,7 @@
                             />
 
                             <div class="flex-none bg-slate-700 shadow-md overflow-y-auto">
-                                <!-- __ Заголовок (Шапка изделий) Панели -->
+                                <!-- __ Заголовок (Шапка Линий) Панели -->
                                 <ManageTaskManufLineItemsHeader
                                     :active-panel="activePanel"
                                     :panel="panel"
@@ -64,13 +64,14 @@
                                     :short="false"
                                     :show-details="showDetails"
                                     :sort-amount="sortAmount"
-                                    :sort-square="sortSquare"
                                     :sort-line_0="sortLine_0"
                                     :sort-line_1="sortLine_1"
                                     :sort-line_2="sortLine_2"
+                                    :sort-line_3="sortLine_3"
                                     :sort-name="sortName"
                                     :sort-order="sortOrder"
                                     :sort-position="sortPosition"
+                                    :sort-square="sortSquare"
                                     :sort-time="sortTime"
                                     @sort-by-field="sortByField(panel, $event)"
                                 />
@@ -222,7 +223,7 @@ import type {
 import { useBlocksStore } from '@/stores/BlocksStore.ts'
 
 import {
-    BLOCK_MANUF_LINES, LINE_0_NAME, LINE_2_NAME, LINE_1_NAME
+    BLOCK_MANUF_LINES, LINE_0_NAME, LINE_2_NAME, LINE_1_NAME, LINE_3_NAME, LINE_1_TYPE, LINE_2_TYPE, LINE_3_TYPE, LINE_0_TYPE
 } from '@/app/constants/blocks.ts'
 
 import { formatDateInFullFormat } from '@/app/helpers/helpers_date'
@@ -282,13 +283,14 @@ const { globalManageTaskCardActiveBlockLine } = storeToRefs(blockStore)
 // __ Данные (объект) панелей
 const panelList = computed(() => {
     if (lineBlockLines_0.value.length !== 0) {
-        return [LINE_1_PANEL_ID, LINE_2_PANEL_ID, LINE_0_PANEL_ID]
+        return [LINE_1_PANEL_ID, LINE_2_PANEL_ID, LINE_3_PANEL_ID, LINE_0_PANEL_ID]
     }
-    return [LINE_1_PANEL_ID, LINE_2_PANEL_ID]
+    return [LINE_1_PANEL_ID, LINE_2_PANEL_ID, LINE_3_PANEL_ID]
 })
 
 const lineBlockLines_1 = ref<IBlockTaskLine[]>([])
 const lineBlockLines_2 = ref<IBlockTaskLine[]>([])
+const lineBlockLines_3 = ref<IBlockTaskLine[]>([])
 const lineBlockLines_0 = ref<IBlockTaskLine[]>([])
 
 const mutations = ref<IBlockTaskLine[]>([])
@@ -306,12 +308,14 @@ const footTitle = reactive({ action_at: '', order: '', load_at: '' })
 // __ Переключатель панелей
 const LINE_1_PANEL_ID: IBlockManufLinesPanel = BLOCK_MANUF_LINES.LINE_1
 const LINE_2_PANEL_ID: IBlockManufLinesPanel = BLOCK_MANUF_LINES.LINE_2
+const LINE_3_PANEL_ID: IBlockManufLinesPanel = BLOCK_MANUF_LINES.LINE_3
 const LINE_0_PANEL_ID: IBlockManufLinesPanel = BLOCK_MANUF_LINES.LINE_0
 
 const activePanel = ref<IBlockManufLinesPanel>(LINE_1_PANEL_ID)
 
 let lineLengthMem_1 = 0
 let lineLengthMem_2 = 0
+let lineLengthMem_3 = 0
 let lineLengthMem_0 = 0
 
 // __ Получаем объект для Druggable
@@ -321,27 +325,47 @@ const getList = (panel: IBlockManufLinesPanel): IBlockTaskLine[] => {
             return lineBlockLines_1.value
         case LINE_2_PANEL_ID:
             return lineBlockLines_2.value
+        case LINE_3_PANEL_ID:
+            return lineBlockLines_3.value
         case LINE_0_PANEL_ID:
             return lineBlockLines_0.value
     }
     return []
 }
 
-// __ Получаем Название Стола
+// __ Получаем Название Линии
 const getTableName = (panel: IBlockManufLinesPanel): string => {
     switch (panel) {
-        case LINE_2_PANEL_ID:
-            return LINE_2_NAME
         case LINE_1_PANEL_ID:
             return LINE_1_NAME
+        case LINE_2_PANEL_ID:
+            return LINE_2_NAME
+        case LINE_3_PANEL_ID:
+            return LINE_3_NAME
         case LINE_0_PANEL_ID:
             return LINE_0_NAME
     }
     return ''
 }
 
+// __ Получаем Раскраску Названия Линии
+const getTableNameType = (panel: IBlockManufLinesPanel): IColorTypes => {
+    switch (panel) {
+        case LINE_1_PANEL_ID:
+            return LINE_1_TYPE
+        case LINE_2_PANEL_ID:
+            return LINE_2_TYPE
+        case LINE_3_PANEL_ID:
+            return LINE_3_TYPE
+        case LINE_0_PANEL_ID:
+            return LINE_0_TYPE
+    }
+    return 'dark'
+}
+
 const linePanelAmountAndTimeTotal_1 = ref<IAmountAndTimeBlock>()
 const linePanelAmountAndTimeTotal_2 = ref<IAmountAndTimeBlock>()
+const linePanelAmountAndTimeTotal_3 = ref<IAmountAndTimeBlock>()
 const linePanelAmountAndTimeTotal_0 = ref<IAmountAndTimeBlock>()
 
 // __ Получаем объект для Totals
@@ -351,6 +375,8 @@ const getDataForTotals = (panel: IBlockManufLinesPanel) => {
             return linePanelAmountAndTimeTotal_1.value
         case LINE_2_PANEL_ID:
             return linePanelAmountAndTimeTotal_2.value
+        case LINE_3_PANEL_ID:
+            return linePanelAmountAndTimeTotal_3.value
         case LINE_0_PANEL_ID:
             return linePanelAmountAndTimeTotal_0.value
     }
@@ -387,6 +413,7 @@ const sortPosition = ref<IBlockTaskCardSort>('none')
 const sortName     = ref<IBlockTaskCardSort>('none')
 const sortLine_1   = ref<IBlockTaskCardSort>('none')
 const sortLine_2   = ref<IBlockTaskCardSort>('none')
+const sortLine_3   = ref<IBlockTaskCardSort>('none')
 const sortLine_0   = ref<IBlockTaskCardSort>('none')
 const sortAmount   = ref<IBlockTaskCardSort>('none')
 const sortSquare   = ref<IBlockTaskCardSort>('none')
@@ -454,6 +481,7 @@ const select = async (value: boolean) => {
 
             lineBlockLines_1.value = []
             lineBlockLines_2.value = []
+            lineBlockLines_3.value = []
             lineBlockLines_0.value = []
         } else {
             modalInfoText.value = ['Все изменения будут сохранены.', 'Продолжить?']
@@ -478,6 +506,9 @@ defineExpose({
     },
     get linePanel_2() {
         return lineBlockLines_2.value
+    },
+    get linePanel_3() {
+        return lineBlockLines_3.value
     },
     get linePanel_0() {
         return lineBlockLines_0.value
@@ -517,6 +548,7 @@ async function showError(error: string | string[] | null = null) {
 const calculateTotals = () => {
     linePanelAmountAndTimeTotal_1.value = getBlockTaskAmountAndTime(lineBlockLines_1.value)
     linePanelAmountAndTimeTotal_2.value = getBlockTaskAmountAndTime(lineBlockLines_2.value)
+    linePanelAmountAndTimeTotal_3.value = getBlockTaskAmountAndTime(lineBlockLines_3.value)
     linePanelAmountAndTimeTotal_0.value = getBlockTaskAmountAndTime(lineBlockLines_0.value)
 }
 
@@ -539,7 +571,7 @@ const moveBlockLine = (blockLine: IBlockTaskLine, panel: IBlockManufLinesPanel) 
 
     const targetLine = panel === LINE_1_PANEL_ID ? BLOCK_MANUF_LINES.LINE_2 : BLOCK_MANUF_LINES.LINE_1
 
-    panelFrom.value = panelFrom.value.filter(line => line.id !== blockLine.id)
+    panelFrom.value      = panelFrom.value.filter(line => line.id !== blockLine.id)
     blockLine.manuf_line = targetLine
     panelTo.value.push(blockLine)
 
@@ -559,6 +591,7 @@ const moveBlockLine = (blockLine: IBlockTaskLine, panel: IBlockManufLinesPanel) 
 const setMemories = () => {
     lineLengthMem_1 = [...lineBlockLines_1.value].length
     lineLengthMem_2 = [...lineBlockLines_2.value].length
+    lineLengthMem_3 = [...lineBlockLines_3.value].length
     lineLengthMem_0 = [...lineBlockLines_0.value].length
 }
 
@@ -566,6 +599,7 @@ const setMemories = () => {
 const reloadData = () => {
     lineBlockLines_1.value = JSON.parse(JSON.stringify(props.task.block_lines.filter(line => line.manuf_line === BLOCK_MANUF_LINES.LINE_1)))
     lineBlockLines_2.value = JSON.parse(JSON.stringify(props.task.block_lines.filter(line => line.manuf_line === BLOCK_MANUF_LINES.LINE_2)))
+    lineBlockLines_3.value = JSON.parse(JSON.stringify(props.task.block_lines.filter(line => line.manuf_line === BLOCK_MANUF_LINES.LINE_3)))
     lineBlockLines_0.value = JSON.parse(JSON.stringify(props.task.block_lines.filter(line => line.manuf_line === BLOCK_MANUF_LINES.LINE_0)))
     calculateTotals()
     setMemories()
@@ -610,6 +644,7 @@ const changeSortDirection = (sortDirection: IBlockTaskCardSort) => {
     sortName.value     = 'none'
     sortLine_1.value   = 'none'
     sortLine_2.value   = 'none'
+    sortLine_3.value   = 'none'
     sortLine_0.value   = 'none'
     sortAmount.value   = 'none'
     sortSquare.value   = 'none'
@@ -688,6 +723,9 @@ const setDataToPanel = (panel: IBlockManufLinesPanel, data: IBlockTaskLine[]) =>
         case LINE_2_PANEL_ID:
             lineBlockLines_2.value = data
             break
+        case LINE_3_PANEL_ID:
+            lineBlockLines_3.value = data
+            break
         case LINE_0_PANEL_ID:
             lineBlockLines_0.value = data
             break
@@ -726,6 +764,10 @@ const sortByField = (panel: IBlockManufLinesPanel, configKey: string) => {
             sortLine_2.value = changeSortDirection(sortLine_2.value)
             direction        = sortLine_2.value
             break
+        case 'line_3':
+            sortLine_3.value = changeSortDirection(sortLine_3.value)
+            direction        = sortLine_3.value
+            break
         case 'line_0':
             sortLine_0.value = changeSortDirection(sortLine_0.value)
             direction        = sortLine_0.value
@@ -763,6 +805,7 @@ const sortByField = (panel: IBlockManufLinesPanel, configKey: string) => {
 // let toDataMem
 let lineDataMem_1: IBlockTaskLine[]
 let lineDataMem_2: IBlockTaskLine[]
+let lineDataMem_3: IBlockTaskLine[]
 let lineDataMem_0: IBlockTaskLine[]
 
 // __ Опции для draggable
@@ -792,14 +835,16 @@ const startDrag  = (/*evt: any*/) => {
     // __ Запоминаем для Undo
     lineDataMem_1 = [...lineBlockLines_1.value]
     lineDataMem_2 = [...lineBlockLines_2.value]
+    lineDataMem_3 = [...lineBlockLines_3.value]
     lineDataMem_0 = [...lineBlockLines_0.value]
 
     lineLengthMem_1 = lineDataMem_1.length
     lineLengthMem_2 = lineDataMem_2.length
+    lineLengthMem_3 = lineDataMem_3.length
     lineLengthMem_0 = lineDataMem_0.length
 
 }
-const finishDrag = async (evt: DraggableHTMLElement ) => {
+const finishDrag = async (evt: DraggableHTMLElement) => {
     // const element = evt.item._underlying_vm_
     // emits('drag-and-drop')
     // console.log('finishDrag')
@@ -814,6 +859,9 @@ const finishDrag = async (evt: DraggableHTMLElement ) => {
         if (lineLengthMem_2 < lineBlockLines_2.value.length) {
             return LINE_2_PANEL_ID
         }
+        if (lineLengthMem_3 < lineBlockLines_3.value.length) {
+            return LINE_3_PANEL_ID
+        }
         if (lineLengthMem_0 < lineBlockLines_0.value.length) {
             return LINE_0_PANEL_ID
         }
@@ -826,6 +874,9 @@ const finishDrag = async (evt: DraggableHTMLElement ) => {
         }
         if (lineLengthMem_2 > lineBlockLines_2.value.length) {
             return LINE_2_PANEL_ID
+        }
+        if (lineLengthMem_3 > lineBlockLines_3.value.length) {
+            return LINE_3_PANEL_ID
         }
         if (lineLengthMem_0 > lineBlockLines_0.value.length) {
             return LINE_0_PANEL_ID
@@ -856,6 +907,7 @@ const finishDrag = async (evt: DraggableHTMLElement ) => {
         // __ Возвращаем все в исходное состояние
         lineBlockLines_1.value = lineDataMem_1
         lineBlockLines_2.value = lineDataMem_2
+        lineBlockLines_3.value = lineDataMem_3
         lineBlockLines_0.value = lineDataMem_0
         return
     }
@@ -864,7 +916,11 @@ const finishDrag = async (evt: DraggableHTMLElement ) => {
     console.log('toLine: ', toLine)
     console.log('element: ', element)
 
-    if (toLine !== element.block.collection.manuf_line && toLine !== element.block.collection.manuf_line_alt) {
+    if (
+        toLine !== element.block.collection.manuf_line
+        && toLine !== element.block.collection.manuf_line_alt
+        && toLine !== element.block.collection.manuf_line_alt_2
+    ) {
 
         await showError([
             'Ошибка!',
@@ -876,10 +932,10 @@ const finishDrag = async (evt: DraggableHTMLElement ) => {
         // __ Возвращаем все в исходное состояние
         lineBlockLines_1.value = lineDataMem_1
         lineBlockLines_2.value = lineDataMem_2
+        lineBlockLines_3.value = lineDataMem_3
         lineBlockLines_0.value = lineDataMem_0
         return
     }
-
 
 
     // __ Предупреждение о том, что детали кроятся на Столе 3
@@ -964,6 +1020,7 @@ watchEffect(() => {
     const linesActual = [
         ...lineBlockLines_1.value,
         ...lineBlockLines_2.value,
+        ...lineBlockLines_3.value,
         ...lineBlockLines_0.value
     ]
     // __ Создаем Map, где ключом будет id, а значением — старое имя стола

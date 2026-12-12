@@ -66,7 +66,7 @@
             @click="emits('sortByField', 'time')"
         />
 
-        <!-- __ Стол 1 -->
+        <!-- __ Линия 1 -->
         <AppLabelTS
             :align="DEFAULT_ALIGN"
             :rounded="DEFAULT_ROUNDED"
@@ -78,7 +78,7 @@
             @click="emits('sortByField', BLOCK_MANUF_LINES.LINE_1)"
         />
 
-        <!-- __ Стол 2 -->
+        <!-- __ Линия 2 -->
         <AppLabelTS
             :align="DEFAULT_ALIGN"
             :rounded="DEFAULT_ROUNDED"
@@ -88,6 +88,18 @@
             class="field"
             text="2"
             @click="emits('sortByField', BLOCK_MANUF_LINES.LINE_2)"
+        />
+
+        <!-- __ Линия 3 -->
+        <AppLabelTS
+            :align="DEFAULT_ALIGN"
+            :rounded="DEFAULT_ROUNDED"
+            :text-size="DEFAULT_TEXT_SIZE"
+            :type="getPositionBySort(sortTable_3)"
+            :width="renderData.line.width"
+            class="field"
+            text="3"
+            @click="emits('sortByField', BLOCK_MANUF_LINES.LINE_3)"
         />
 
         <!-- __ Неопознанные -->

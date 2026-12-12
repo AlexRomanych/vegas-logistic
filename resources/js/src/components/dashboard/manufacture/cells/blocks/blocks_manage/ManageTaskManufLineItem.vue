@@ -79,6 +79,17 @@
             text="2"
         />
 
+        <!-- __ Линия 3 -->
+        <AppLabelTS
+            :align="DEFAULT_ALIGN"
+            :rounded="DEFAULT_ROUNDED"
+            :text-size="DEFAULT_TEXT_SIZE"
+            :type="getTypeForLine(BLOCK_MANUF_LINES.LINE_3)"
+            :width="renderData.line.width"
+            class="field"
+            text="3"
+        />
+
         <!-- __ Неопознанные -->
         <AppLabelTS
             :align="DEFAULT_ALIGN"
@@ -114,7 +125,7 @@ import type {
     IRenderBlockLineData
 } from '@/components/dashboard/manufacture/cells/blocks/blocks_manage/ManageTaskCard.vue'
 
-import { BLOCK_MANUF_LINES } from '@/app/constants/blocks.ts'
+import { BLOCK_MANUF_LINES, LINE_0_TYPE, LINE_1_TYPE, LINE_2_TYPE, LINE_3_TYPE } from '@/app/constants/blocks.ts'
 
 
 import { storeToRefs } from 'pinia'
@@ -161,9 +172,11 @@ const ACTIVE_TYPE       = 'primary'
 const getType = computed(() => {
     if (props.panel !== props.blockLine.block.collection.manuf_line) {
         if (props.blockLine.block.collection.manuf_line === BLOCK_MANUF_LINES.LINE_1) {
-            return 'indigo'
+            return LINE_1_TYPE
         } else if (props.blockLine.block.collection.manuf_line === BLOCK_MANUF_LINES.LINE_2) {
-            return 'orange'
+            return LINE_2_TYPE
+        } else if (props.blockLine.block.collection.manuf_line === BLOCK_MANUF_LINES.LINE_3) {
+            return LINE_3_TYPE
         }
     }
 
@@ -179,19 +192,24 @@ const getTypeForLine = (blockLineTarget: IBlockManufLine) => {
     // !!! Порядок важен !!!
     if (line.value === blockLineTarget) {
         if (blockLineTarget === BLOCK_MANUF_LINES.LINE_0) {
-            return 'danger'
+            return LINE_0_TYPE
         }
 
         return ACCENT_TYPE
     }
 
     // __ Посвечиваем доступные столы
-    if (blockLineTarget === props.blockLine.block.collection.manuf_line ||
-        blockLineTarget === props.blockLine.block.collection.manuf_line_alt) {
+    if (
+        blockLineTarget === props.blockLine.block.collection.manuf_line
+        || blockLineTarget === props.blockLine.block.collection.manuf_line_alt
+        || blockLineTarget === props.blockLine.block.collection.manuf_line_alt_2
+    ) {
         if (blockLineTarget.toString() === BLOCK_MANUF_LINES.LINE_1.toString()) {
-            return 'indigo'
+            return LINE_1_TYPE
         } else if (blockLineTarget.toString() === BLOCK_MANUF_LINES.LINE_2.toString()) {
-            return 'orange'
+            return LINE_2_TYPE
+        } else if (blockLineTarget.toString() === BLOCK_MANUF_LINES.LINE_3.toString()) {
+            return LINE_3_TYPE
         }
     }
 

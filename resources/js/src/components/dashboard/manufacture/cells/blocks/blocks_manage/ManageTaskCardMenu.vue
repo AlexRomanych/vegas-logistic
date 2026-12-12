@@ -40,6 +40,18 @@
             @click="emits('moveToPanel', BLOCK_MANUF_LINES.LINE_2)"
         />
 
+        <!-- __ Переместить все элементы Линии 3 в другую группу -->
+        <AppLabelTS
+            :align="MENU_ITEMS_ALIGN"
+            :height="MENU_ITEMS_HEIGHT"
+            :rounded="DEFAULT_ROUNDED"
+            :text="activePanel === 'left' ? ' Линия 3 ▶' : '◀ Линия 3'"
+            :text-size="MENU_ITEMS_TEXT_SIZE"
+            :type="MENU_ITEMS_TYPE"
+            :width="MENU_ITEMS_WIDTH"
+            class="field"
+            @click="emits('moveToPanel', BLOCK_MANUF_LINES.LINE_3)"
+        />
 
         <!-- __ Переместить все элементы Стола ?? в другую группу -->
         <AppLabelTS

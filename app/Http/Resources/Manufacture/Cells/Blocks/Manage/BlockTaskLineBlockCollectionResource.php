@@ -17,16 +17,18 @@ class BlockTaskLineBlockCollectionResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id'             => $this->id,
-            'code_1c'        => $this->code_1c,
-            'name'           => $this->name,
-            'unit'           => $this->unit,
-            'length'         => $this->length,
-            'manuf_line'     => $this->line,
-            'manuf_line_alt' => (string)($this->line_alt ?? BlockCollection::LINE_0),
-            'priority_1'     => $this->priority,
-            'priority_2'     => $this->priority_2,
-            'productivity'   => $this->productivity,
+            'id'               => $this->id,
+            'code_1c'          => $this->code_1c,
+            'name'             => $this->name,
+            'unit'             => $this->unit,
+            'length'           => $this->length,
+            'manuf_line'       => $this->line,
+            'manuf_line_alt'   => (string)($this->line_alt ?? BlockCollection::LINE_0),
+            'manuf_line_alt_2' => (string)($this->line_alt_2 ?? BlockCollection::LINE_0),
+            'priority_1'       => $this->priority,
+            'priority_2'       => $this->priority_2,
+            'priority_3'       => $this->priority_3,
+            'productivity'     => $this->productivity,
 
             'kdb' => [
                 'id'          => $this->kdbDoc?->id,

@@ -1,6 +1,6 @@
 <template>
     <div
-        :class="[shadowColor, globalBlockTaskFullDaysShow ? 'min-w-[321px]' : 'min-w-[190px]']"
+        :class="[shadowColor, globalBlockTaskFullDaysShow ? 'min-w-[366px]' : 'min-w-[190px]']"
         class="m-1 pb-0.5 border-[1px] rounded border-slate-600 bg-slate-200 w-fit min-h-[129px] shadow-xl"
     >
         <!-- __ День недели -->
@@ -92,6 +92,18 @@
                 align="center"
                 rounded="rounded-[4px]"
                 text="2"
+            />
+
+            <!-- __ Линия 3 -->
+            <AppLabelTS
+                v-if="globalBlockTaskFullDaysShow"
+                :height="DEFAULT_HEIGHT"
+                :text-size="DATA_HEADER_TEXT_SIZE"
+                :type="TOTALS_TYPE"
+                :width="columnsWidth.line"
+                align="center"
+                rounded="rounded-[4px]"
+                text="3"
             />
 
             <!-- __ Неопознанные -->
@@ -216,6 +228,21 @@
                         :square="amountAndTimeTotalsChanges[idx][BLOCK_MANUF_LINES.LINE_2].square"
                         :square-show="globalBlockTaskBlockInSquare"
                         :time="amountAndTimeTotalsChanges[idx][BLOCK_MANUF_LINES.LINE_2].time"
+                        :time-show="globalBlockTaskTimesShow"
+                        :type="TOTALS_TYPE"
+                        :width="columnsWidth.amount"
+                        class="plan-item"
+                    />
+
+                    <!-- __ Количество + Трудозатраты Линия 3 -->
+                    <ManageItemDataLabel
+                        v-if="globalBlockTaskFullDaysShow"
+                        :amount="amountAndTimeTotalsChanges[idx][BLOCK_MANUF_LINES.LINE_2].amount"
+                        :height="heightTotals"
+                        :reference="REFERENCE_TIME"
+                        :square="amountAndTimeTotalsChanges[idx][BLOCK_MANUF_LINES.LINE_3].square"
+                        :square-show="globalBlockTaskBlockInSquare"
+                        :time="amountAndTimeTotalsChanges[idx][BLOCK_MANUF_LINES.LINE_3].time"
                         :time-show="globalBlockTaskTimesShow"
                         :type="TOTALS_TYPE"
                         :width="columnsWidth.amount"
