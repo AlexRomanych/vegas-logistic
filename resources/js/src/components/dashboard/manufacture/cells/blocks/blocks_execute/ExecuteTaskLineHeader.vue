@@ -29,6 +29,9 @@
         <!-- __ Линия 2 -->
         <AppLabelTSWrapper :render-object="render.line_2"/>
 
+        <!-- __ Линия 3 -->
+        <AppLabelTSWrapper :render-object="render.line_3"/>
+
         <!-- __ Линия ?? -->
         <AppLabelTSWrapper :render-object="render.line_0"/>
 
@@ -214,6 +217,22 @@ const render: IRenderData = reactive({
         dataAlign:      'center',
         placeholder:    '🔍Линия 2...',
         data:           (/*blockLine: IBlockTaskLine*/) => '2'
+    },
+    line_3:   {
+        id:             () => 'line-3-search',
+        header:         ['', ''],
+        width:          props.fieldsWidth.line,
+        height:         DEFAULT_HEIGHT,
+        show:           true,
+        headerType:     () => HEADER_TYPE,
+        dataType:       () => DATA_TYPE,
+        type:           () => DEFAULT_TYPE,
+        headerTextSize: HEADER_TEXT_SIZE,
+        dataTextSize:   DATA_TEXT_SIZE,
+        headerAlign:    HEADER_ALIGN,
+        dataAlign:      'center',
+        placeholder:    '🔍Линия 3...',
+        data:           (/*blockLine: IBlockTaskLine*/) => '3'
     },
     line_0:   {
         id:             () => 'line-0-search',

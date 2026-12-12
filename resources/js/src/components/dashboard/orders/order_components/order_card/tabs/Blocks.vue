@@ -207,7 +207,7 @@ const blockTaskFieldsWidth = {
     client       : 'w-[190px]',
     order_no     : 'w-[50px]',
     status       : 'w-[140px]',
-    progressTotal: 'w-[308px]',
+    progressTotal: 'w-[337px]',
     load_at      : 'w-[228px]',
     comment      : 'w-[738px]',
 }

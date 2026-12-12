@@ -175,6 +175,7 @@ export const BLOCK_MANUF_LINES: Record<string, IBlockManufLine> = {
     LINE_0,
     LINE_1,
     LINE_2,
+    LINE_3,
 } as const
 
 
