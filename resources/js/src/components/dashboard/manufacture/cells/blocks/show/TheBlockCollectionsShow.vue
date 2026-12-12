@@ -107,7 +107,7 @@
                         <!-- __ Фильтр: Альтернативная Линия -->
                         <AppSelectSimpleTS
                             v-if="render.line_alt_2.show"
-                            id="line-alt"
+                            id="line-alt-2"
                             :select-data="lineAltSelect_2"
                             :text-size="render.line_alt_2.headerTextSize"
                             :type="

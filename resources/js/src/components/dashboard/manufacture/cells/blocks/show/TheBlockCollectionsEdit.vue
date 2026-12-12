@@ -187,7 +187,7 @@
                 <!-- __ Альтернативная Линия производства 2 -->
                 <div class="mt-5"></div>
                 <AppCheckboxTSReactive
-                    id="line-alt"
+                    id="line-alt-2"
                     :checkboxData="lineAltCheckboxData_2"
                     :width="FIELD_WIDTH_CHECK_BOX"
                     dir="horizontal"

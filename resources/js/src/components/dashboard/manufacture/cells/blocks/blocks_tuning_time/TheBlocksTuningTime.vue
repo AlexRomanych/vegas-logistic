@@ -121,7 +121,7 @@ import {
     BLOCK_COLLECTION_TIME_DRAFT,
     LINE_0, LINE_1, LINE_2,
     LINE_1_NAME, LINE_2_NAME,
-    LINE_1_TYPE, LINE_2_TYPE
+    LINE_1_TYPE, LINE_2_TYPE, LINE_3_TYPE, LINE_3, LINE_3_NAME
 } from '@/app/constants/blocks.ts'
 
 import AppLabelMultiLineTS from '@/components/ui/labels/AppLabelMultiLineTS.vue'
@@ -191,6 +191,14 @@ const tabs: ITabs = reactive({
         type          : LINE_2_TYPE,
         manufLine     : LINE_2,
         manufLineTitle: LINE_2_NAME,
+    },
+    line_3: {
+        shown         : true,
+        active        : false,
+        typePassive   : TYPE_PASSIVE,
+        type          : LINE_3_TYPE,
+        manufLine     : LINE_3,
+        manufLineTitle: LINE_3_NAME,
     },
 })
 
@@ -284,6 +292,8 @@ const getType = (time: IBlockCollectionTime, subTime: IBlockCollectionTime) => {
                 return LINE_1_TYPE
             case LINE_2:
                 return LINE_2_TYPE
+            case LINE_3:
+                return LINE_3_TYPE
         }
     }
 
