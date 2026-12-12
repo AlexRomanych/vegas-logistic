@@ -25,7 +25,16 @@ import {
     BLOCK_MANUF_LINES,
     BLOCK_TASK_DRAFT,
     BLOCK_TASK_STATUSES,
-    CHANGES, CHANGE_1, CHANGE_2, TUNING_TIME_LINES_SUBGROUP_DRAFT, OPTIMIZE_BY_PRIORITY, OPTIMIZE_BY_TUNING_TIME, OPTIMIZE_BY_ROLLING,
+    CHANGES,
+    CHANGE_1,
+    CHANGE_2,
+    TUNING_TIME_LINES_SUBGROUP_DRAFT,
+    OPTIMIZE_BY_PRIORITY,
+    OPTIMIZE_BY_TUNING_TIME,
+    OPTIMIZE_BY_ROLLING,
+    LINE_1_TYPE,
+    LINE_2_TYPE,
+    LINE_3_TYPE,
     // LINE_0_NAME, LINE_1_NAME, LINE_2_NAME
 } from '@/app/constants/blocks.ts'
 // import { round } from '@/app/helpers/helpers_lib.ts'
@@ -1471,11 +1480,15 @@ export function groupTaskLinesForExecute(
         switch (keyManufLine) {
             case BLOCK_MANUF_LINES.LINE_1:
                 // manufName = LINE_1_NAME
-                manufType = 'orange'
+                manufType = LINE_1_TYPE
                 break
             case BLOCK_MANUF_LINES.LINE_2:
                 // manufName = LINE_2_NAME
-                manufType = 'indigo'
+                manufType = LINE_2_TYPE
+                break
+            case BLOCK_MANUF_LINES.LINE_3:
+                // manufName = LINE_3_NAME
+                manufType = LINE_3_TYPE
                 break
         }
 
