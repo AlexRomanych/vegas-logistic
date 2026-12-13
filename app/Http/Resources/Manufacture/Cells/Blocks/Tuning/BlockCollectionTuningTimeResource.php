@@ -16,19 +16,20 @@ class BlockCollectionTuningTimeResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id'           => $this->id,
-            'code_1c'      => $this->code_1c,
-            'name'         => $this->name,
-            'line'         => $this->line,
-            'line_alt'     => $this->line_alt,
-            'priority'     => $this->priority,
+            'id'         => $this->id,
+            'code_1c'    => $this->code_1c,
+            'name'       => $this->name,
+            'line'       => $this->line,
+            'line_alt'   => $this->line_alt,
+            'line_alt_2' => $this->line_alt_2,
+            'priority'   => $this->priority,
 
-            'collections_to' => $this->whenLoaded('collectionsTo', fn () => self::collection($this->collectionsTo)),
+            'collections_to' => $this->whenLoaded('collectionsTo', fn() => self::collection($this->collectionsTo)),
 
             // __ ВЫВОД ДАННЫХ ИЗ PIVOT:
             // __ Используем $this->whenPivotLoaded для безопасности,
             // __ чтобы ресурс не падал, если модель загружена отдельно (не через связь)
-            'tuning_time' => $this->whenPivotLoaded('block_tuning_times', function () {
+            'tuning_time'    => $this->whenPivotLoaded('block_tuning_times', function () {
                 return $this->pivot->tuning_time;
             }),
 

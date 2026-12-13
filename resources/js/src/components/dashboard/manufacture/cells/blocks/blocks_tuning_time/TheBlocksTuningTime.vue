@@ -53,6 +53,7 @@
                                 rounded="0"
                                 text-size="mini"
                                 type="primary"
+                                :title="time.code_1c"
                             />
                         </div>
                     </div>
@@ -72,6 +73,7 @@
                                 rounded="0"
                                 text-size="mini"
                                 type="primary"
+                                :title="time.code_1c"
                             />
                         </div>
 
@@ -89,6 +91,7 @@
                                     :height="CELL_HEIGHT"
                                     :show-spins="false"
                                     :show-zeros="showZeros === null ? subTime.db : showZeros"
+                                    :title="`${time.name} (${time.code_1c}) ==> ${subTime.name} (${subTime.code_1c})`"
                                     :type="getType(time, subTime)"
                                     :width="CELL_WIDTH"
                                     align="center"
@@ -134,6 +137,7 @@ import { useLoading } from 'vue-loading-overlay'
 import { loaderHandler } from '@/app/helpers/helpers.ts'
 
 const isLoading = ref(true)
+
 // __ End Loader
 
 interface ITab {
@@ -148,7 +152,7 @@ interface ITab {
 type ITabKey = 'common' | 'line_1' | 'line_2'
 type ITabs = Record<ITabKey, ITab>
 
-const blocksStore  = useBlocksStore()
+const blocksStore = useBlocksStore()
 
 // __ Подготавливаем переменные
 const tuningTimes = ref<IBlockCollectionTime[]>([])
@@ -273,7 +277,11 @@ const setActiveTab = (tab: ITab) => {
 // __ Получаем разукрашку для отображения в шаблоне
 const getDisabled = (time: IBlockCollectionTime, subTime: IBlockCollectionTime) => {
     if (time.id === subTime.id) return true
-    if (time.line === subTime.line || time.line_alt === subTime.line) {
+    if (
+        time.line === subTime.line
+        || time.line_alt === subTime.line
+        || time.line_alt_2 === subTime.line
+    ) {
         return false
     }
     // if (time.line === subTime.line) return false

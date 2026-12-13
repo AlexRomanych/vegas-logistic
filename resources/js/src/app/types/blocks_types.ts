@@ -572,6 +572,7 @@ export interface IBlockCollectionTime {
     id: number
     line: IBlockManufLine
     line_alt: IBlockManufLine
+    line_alt_2: IBlockManufLine
     name: string
     priority: string
     tuning_time?: number

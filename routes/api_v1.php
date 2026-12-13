@@ -390,6 +390,7 @@ Route::prefix('blocks')
         Route::post('collections', [BlockCollectionController::class, 'createBlockCollection']);
         Route::put('collections', [BlockCollectionController::class, 'updateBlockCollection']);
 
+        // __ Время переналадки
         Route::get('collections/tuning/time', [BlockCollectionController::class, 'getBlockCollectionsTuningTime']);
         Route::get('collections/tuning/time/list', [BlockCollectionController::class, 'getBlockCollectionsTuningTimeList']);
         Route::get('collections/tuning/time/optimized', [BlockCollectionController::class, 'getBlockCollectionsTuningTimeOptimized']);
