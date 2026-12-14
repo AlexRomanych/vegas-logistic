@@ -711,6 +711,7 @@ class BlockTaskController extends Controller
                     Rule::in([
                         (string)BlockCollection::LINE_1,
                         (string)BlockCollection::LINE_2,
+                        (string)BlockCollection::LINE_3,
                     ]),
                 ],
             ]);
