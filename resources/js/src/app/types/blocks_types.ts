@@ -17,7 +17,7 @@ import {
     BLOCK_MANUF_LINES,
     CHANGE_1,
     CHANGE_2,
-    OPTIMIZE_BY_TUNING_TIME, OPTIMIZE_BY_PRIORITY, OPTIMIZE_BY_ROLLING, LINE_3
+    OPTIMIZE_BY_TUNING_TIME, OPTIMIZE_BY_PRIORITY, OPTIMIZE_BY_ROLLING, LINE_3, LINE_3_NAME
 } from '@/app/constants/blocks.ts'
 import type { IPlanMatrixDayItem } from '@/types/plan_types.ts'
 import type { IColorTypes } from '@/app/constants/colorsClasses.ts'
@@ -457,8 +457,8 @@ export interface IBlockTaskExecuteStatisticsItem {
 // --- -------------------------------------------------------------------
 // --- --------------- Тип для группировки СЗ по ШМ ----------------------
 // --- -------------------------------------------------------------------
-export type IBlockTaskLinesGroupNames = typeof LINE_1_NAME | typeof LINE_2_NAME | typeof LINE_0_NAME
-export type IBlockTaskLinesSubGroupNames = typeof LINE_1_NAME | typeof LINE_2_NAME | typeof LINE_0_NAME
+export type IBlockTaskLinesGroupNames = typeof LINE_1_NAME | typeof LINE_2_NAME | typeof LINE_3_NAME | typeof LINE_0_NAME
+export type IBlockTaskLinesSubGroupNames = typeof LINE_1_NAME | typeof LINE_2_NAME | typeof LINE_3_NAME | typeof LINE_0_NAME
 
 
 // __ Для набора правил Группировки СЗ по ШМ

@@ -438,23 +438,63 @@
                         <span class="mr-3 text-lg">↺</span> Отменить
                     </button>
 
-                    <!-- __ Перемещение на другую 1 Линию -->
-                    <button
-                        v-if="activeManufLineName === LINE_2"
-                        class="w-full flex items-center px-4 py-2.5 text-sm text-slate-700 hover:bg-orange-600 hover:text-white transition-colors"
-                        @click="handleMenuAction(LINE_1_NAME)"
-                    >
-                        <span class="mr-3 text-2xl">①</span> Отправить на Линию 1
-                    </button>
+                    <!-- __ Перемещение на другую Линию с Линии 1 -->
+                    <template v-if="activeManufLineName === LINE_1">
+                        <!-- __ Перемещение на Линию 2 -->
+                        <button
+                            class="w-full flex items-center px-4 py-2.5 text-sm text-slate-700 hover:bg-orange-600 hover:text-white transition-colors"
+                            @click="handleMenuAction(LINE_2_NAME)"
+                        >
+                            <span class="mr-3 text-2xl">②</span> Отправить на Линию 2
+                        </button>
 
-                    <!-- __ Перемещение на другую 2 Линию -->
-                    <button
-                        v-if="activeManufLineName === LINE_1"
-                        class="w-full flex items-center px-4 py-2.5 text-sm text-slate-700 hover:bg-indigo-600 hover:text-white transition-colors"
-                        @click="handleMenuAction(LINE_2_NAME)"
-                    >
-                        <span class="mr-3 text-2xl">②</span> Отправить на Линию 2
-                    </button>
+                        <!-- __ Перемещение на Линию 3 -->
+                        <button
+                            class="w-full flex items-center px-4 py-2.5 text-sm text-slate-700 hover:bg-green-600 hover:text-white transition-colors"
+                            @click="handleMenuAction(LINE_3_NAME)"
+                        >
+                            <span class="mr-3 text-2xl">③</span> Отправить на Линию 3
+                        </button>
+                    </template>
+
+                    <!-- __ Перемещение на другую Линию с Линии 2 -->
+                    <template v-if="activeManufLineName === LINE_2">
+                        <!-- __ Перемещение на Линию 1 -->
+                        <button
+                            class="w-full flex items-center px-4 py-2.5 text-sm text-slate-700 hover:bg-indigo-600 hover:text-white transition-colors"
+                            @click="handleMenuAction(LINE_1_NAME)"
+                        >
+                            <span class="mr-3 text-2xl">①</span> Отправить на Линию 1
+                        </button>
+
+                        <!-- __ Перемещение на Линию 3 -->
+                        <button
+                            class="w-full flex items-center px-4 py-2.5 text-sm text-slate-700 hover:bg-green-600 hover:text-white transition-colors"
+                            @click="handleMenuAction(LINE_3_NAME)"
+                        >
+                            <span class="mr-3 text-2xl">③</span> Отправить на Линию 3
+                        </button>
+                    </template>
+
+                    <!-- __ Перемещение на другую Линию с Линии 3 -->
+                    <template v-if="activeManufLineName === LINE_3">
+                        <!-- __ Перемещение на Линию 1 -->
+                        <button
+                            class="w-full flex items-center px-4 py-2.5 text-sm text-slate-700 hover:bg-indigo-600 hover:text-white transition-colors"
+                            @click="handleMenuAction(LINE_1_NAME)"
+                        >
+                            <span class="mr-3 text-2xl">①</span> Отправить на Линию 1
+                        </button>
+
+                        <!-- __ Перемещение на Линию 2 -->
+                        <button
+                            class="w-full flex items-center px-4 py-2.5 text-sm text-slate-700 hover:bg-orange-600 hover:text-white transition-colors"
+                            @click="handleMenuAction(LINE_2_NAME)"
+                        >
+                            <span class="mr-3 text-2xl">②</span> Отправить на Линию 2
+                        </button>
+                    </template>
+
 
                 </div>
             </Transition>
@@ -555,7 +595,7 @@ import { useBlocksStore } from '@/stores/BlocksStore.ts'
 import { TASK_TO_PRINT_KEY, TASK_TO_PRINT_META_KEY } from '@/app/constants/common.ts'
 import {
     BLOCK_TASK_DRAFT,
-    BLOCK_UNION_TASK_NAME, LINE_0, LINE_1, LINE_1_NAME, LINE_2, LINE_2_NAME,
+    BLOCK_UNION_TASK_NAME, LINE_0, LINE_1, LINE_1_NAME, LINE_2, LINE_2_NAME, LINE_3, LINE_3_NAME,
     MAX_BLOCK_COLLECTIONS_OPTIMIZED,
     OPTIMIZE_BY_PRIORITY, OPTIMIZE_BY_ROLLING,
     OPTIMIZE_BY_TUNING_TIME
@@ -968,7 +1008,7 @@ const handleMenuAction = async (action: string) => {
         await divideElementAmount()
     } else if (action === 'cancel') {
         selectedIds.value.clear()
-    } else if ([LINE_1_NAME, LINE_2_NAME].includes(action)) {
+    } else if ([LINE_1_NAME, LINE_2_NAME, LINE_3_NAME].includes(action)) {
         await changeManufLineByMenu(action as IBlockTaskLinesGroupNames)
     }
 
@@ -1305,6 +1345,9 @@ async function changeManufLineByMenu(targetManufLine: IBlockTaskLinesGroupNames)
                 break
             case LINE_2_NAME:
                 line = LINE_2
+                break
+            case LINE_3_NAME:
+                line = LINE_3
                 break
         }
 
