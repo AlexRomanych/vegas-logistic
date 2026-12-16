@@ -499,7 +499,7 @@ const changeTaskExecute = async (task) => {
         // считаем общее количество рулонов
         let execRollsAmountTotal = 0
         Object.keys(task.machines).forEach((machine) => {
-            let execRollsAmount = task.machines[machine].rolls.reduce((rollsAmount, roll) => rollsAmount + roll?.rolls_exec.length, 0)
+            const execRollsAmount = task.machines[machine].rolls.reduce((rollsAmount, roll) => rollsAmount + roll?.rolls_exec.length, 0)
             execRollsAmountTotal += execRollsAmount
         })
         // console.log(execRollsAmountTotal)

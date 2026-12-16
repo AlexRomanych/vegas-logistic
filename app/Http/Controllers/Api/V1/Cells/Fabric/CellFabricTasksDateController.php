@@ -624,7 +624,10 @@ class CellFabricTasksDateController extends Controller
             $rollsToMove = [];      // собираем все рулоны, которые нужно переместить
             $rollsToBuffer = [];    // собираем все рулоны, которые нужно добавить в буфер
 
-            for ($i = FABRIC_MACHINE_AMERICAN_ID; $i <= FABRIC_MACHINE_KOREAN_ID; $i++) {
+            $fabricMachines = FabricService::getFabricMachineNames();
+
+            for ($i = 1; $i <= count($fabricMachines); $i++) {
+            //for ($i = FABRIC_MACHINE_AMERICAN_ID; $i <= FABRIC_MACHINE_KOREAN_ID; $i++) {
 
                 // Получаем название машины
                 $machineStr = FabricService::getFabricMachineNameById($i);
