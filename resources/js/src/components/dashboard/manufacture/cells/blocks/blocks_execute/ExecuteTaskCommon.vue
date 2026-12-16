@@ -110,7 +110,7 @@ import { computed } from 'vue'
 
 import type { IBlockDay, IBlockManufLine, IBlockTaskLine } from '@/types'
 
-import { BLOCK_MANUF_LINES, LINE_0_NAME, LINE_1_NAME, LINE_2_NAME } from '@/app/constants/blocks.ts'
+import { BLOCK_MANUF_LINES, LINE_0_NAME, LINE_1_NAME, LINE_2_NAME, LINE_3_NAME } from '@/app/constants/blocks.ts'
 
 import {
     getExecuteTaskStatistics, getBlockTaskAmountAndTime
@@ -141,7 +141,10 @@ const commonBlockLines = computed(() => {
 })
 
 // __ Пересчитываем Итого
-const calculateTotals = computed(() => getBlockTaskAmountAndTime(commonBlockLines.value))
+const calculateTotals = computed(() => {
+    console.log('commonBlockLines.value: ', commonBlockLines.value)
+    return getBlockTaskAmountAndTime(commonBlockLines.value)
+})
 
 // __ Получаем процент выполнения по каждой машине
 const getLinePercent = (key: IBlockManufLine) => {
@@ -172,6 +175,9 @@ const getLineTitle = (key: string) => {
     }
     if (key === BLOCK_MANUF_LINES.LINE_2) {
         return LINE_2_NAME
+    }
+    if (key === BLOCK_MANUF_LINES.LINE_3) {
+        return LINE_3_NAME
     }
     if (key === BLOCK_MANUF_LINES.LINE_0) {
         return LINE_0_NAME
